@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能资金记录本</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='44' cy='22' r='11' fill='url(%23c)'/%3E%3Crect x='11' y='18' width='36' height='31' rx='8' fill='%23ffffff' fill-opacity='0.34' stroke='%23ffffff' stroke-opacity='0.75' stroke-width='1.8'/%3E%3Crect x='18' y='26' width='15' height='3.5' rx='1.75' fill='%23ffffff'/%3E%3Crect x='18' y='34' width='22' height='3.5' rx='1.75' fill='%23ffffff' fill-opacity='0.8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 9999px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { opacity: 0.35; }
+
+    /* iOS Liquid Glass Design System */
+    .liquid-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.62) 100%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.45), 0 8px 28px -10px rgba(15, 23, 42, 0.06);
+    }
+    .dark .liquid-header {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.74) 0%, rgba(15, 23, 42, 0.58) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.32),
+        0 12px 32px -8px rgba(15, 23, 42, 0.07);
+    }
+    .dark .liquid-glass {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0.5px rgba(255, 255, 255, 0.05),
+        0 16px 36px -10px rgba(0, 0, 0, 0.48);
+    }
+
+    .liquid-glass-warn {
+      background: linear-gradient(135deg, rgba(255, 237, 213, 0.82) 0%, rgba(255, 247, 237, 0.62) 100%);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 12px 30px -8px rgba(234, 88, 12, 0.14);
+    }
+    .dark .liquid-glass-warn {
+      background: linear-gradient(135deg, rgba(124, 45, 18, 0.45) 0%, rgba(67, 20, 7, 0.36) 100%);
+      border: 1px solid rgba(251, 146, 60, 0.38);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.18), 0 16px 36px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .liquid-glass-accent {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.88) 0%, rgba(124, 58, 237, 0.82) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+        inset 0 -1px 1px rgba(99, 102, 241, 0.35),
+        0 14px 34px -8px rgba(79, 70, 229, 0.34);
+    }
+
+    .liquid-popover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 250, 252, 0.76) 100%);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 22px 48px -12px rgba(15, 23, 42, 0.18);
+    }
+    .dark .liquid-popover {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.84) 0%, rgba(15, 23, 42, 0.76) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.22), 0 24px 52px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-well {
+      background: rgba(15, 23, 42, 0.045);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .dark .glass-well {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .glass-subcard {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.85);
+    }
+    .dark .glass-subcard {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-pill-active {
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 1), 0 2px 8px -2px rgba(15, 23, 42, 0.12);
+    }
+    .dark .glass-pill-active {
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.25), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+      transition: all 0.18s ease;
+    }
+    .dark .glass-input {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .glass-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.65) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .dark .glass-btn {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* iOS Tactile Range Slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(99, 102, 241, 0.18);
+      height: 6px;
+      border-radius: 9999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1.5px solid rgba(79, 70, 229, 0.45);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22), inset 0 1px 1px #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  </style>
+</head>
+<body class="bg-[#f3f5fa] dark:bg-[#070b14] text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen pb-20 relative selection:bg-indigo-500/20">
+
+  <!-- Subtle iOS Ambient Aurora Mesh Background (Refracts softly through Liquid Glass) -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-indigo-300/35 dark:bg-indigo-600/18 blur-[110px]"></div>
+    <div class="absolute top-16 right-[-8%] w-[420px] h-[420px] rounded-full bg-sky-300/30 dark:bg-cyan-600/14 blur-[115px]"></div>
+    <div class="absolute top-[44%] left-[28%] w-[380px] h-[380px] rounded-full bg-violet-200/35 dark:bg-violet-700/14 blur-[120px]"></div>
+    <div class="absolute -bottom-24 right-[14%] w-[420px] h-[420px] rounded-full bg-emerald-200/30 dark:bg-emerald-600/12 blur-[115px]"></div>
+  </div>
+
+  <!-- Sticky Liquid Glass Header -->
+  <header class="sticky top-0 z-30 liquid-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div
+              id="headerAppIconBox"
+              onclick="openBrandEditModal()"
+              title="点击更换账本图标与专属名称"
+              class="w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] shadow-lg shadow-indigo-500/20 ring-1 ring-white/50 dark:ring-white/15 overflow-hidden shrink-0 transition-transform duration-200 hover:scale-105 cursor-pointer select-none"
+            ></div>
+            <div class="group cursor-pointer select-none" onclick="openBrandEditModal()" title="点击自定义账本图标、名称与签名">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center flex-wrap gap-2">
+                <span id="headerBrandTitle" class="group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">智能资金记录本</span>
+                <span id="headerBrandBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-btn text-indigo-600 dark:text-indigo-300">私人双币账本</span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openBrandEditModal();"
+                  title="更换图标与账本名称"
+                  class="p-1.5 rounded-full glass-btn text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:scale-105 transition"
+                >
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+              </h1>
+              <p id="headerBrandSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">记录每一笔收入、日常开销与定投积累 · SGD & MYR 独立记账</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center glass-well p-1 rounded-full">
+              <button onclick="shiftMonth(-1)" title="上个月" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10 transition">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="relative flex items-center px-2">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 mr-1.5 shrink-0"></i>
+                <select id="monthSelectDropdown" onchange="switchMonth(this.value)" aria-label="选择账本月份" class="bg-transparent text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer pr-1"></select>
+              </div>
+              <button onclick="shiftMonth(1)" title="下个月" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10 transition">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <button onclick="toggleTheme()" title="切换深浅色主题" class="xl:hidden p-2 rounded-full glass-btn text-slate-600 dark:text-slate-300 hover:scale-105 transition">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center glass-well p-1 rounded-full">
+            <button id="filterBtnALL" onclick="setCurrencyFilter('ALL')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all">全部双币</button>
+            <button id="filterBtnSGD" onclick="setCurrencyFilter('SGD')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all">🇸🇬 仅看 SGD 新币</button>
+            <button id="filterBtnMYR" onclick="setCurrencyFilter('MYR')" class="px-3 py-1 rounded-full text-xs font-semibold transition-all">🇲🇾 仅看 MYR 马币</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 ml-auto sm:ml-0">
+            <button onclick="openFxTransferModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold glass-btn text-indigo-600 dark:text-indigo-300 hover:bg-white/90 dark:hover:bg-white/15 transition">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+              <span>双币换汇</span>
+            </button>
+
+            <div class="relative" id="dataMenuWrapper">
+              <button onclick="toggleDataMenu(event)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium glass-btn text-slate-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/15 transition">
+                <i data-lucide="database-backup" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                <span>数据与导出</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+              </button>
+              <div id="dataDropdownMenu" class="hidden absolute right-0 mt-2.5 w-56 rounded-[22px] liquid-popover p-1.5 z-40 space-y-0.5">
+                <button onclick="exportCSV(); closeDataMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition text-left">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                  <div><div class="font-semibold">导出当月 CSV 报表</div><div class="text-[10px] text-slate-400">Excel 可直接打开双币明细</div></div>
+                </button>
+                <button onclick="exportJSONBackup(); closeDataMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition text-left">
+                  <i data-lucide="download" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                  <div><div class="font-semibold">导出 JSON 全量备份</div><div class="text-[10px] text-slate-400">含全部历史月份与分类设置</div></div>
+                </button>
+                <button onclick="triggerJSONImport(); closeDataMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition text-left">
+                  <i data-lucide="upload" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                  <div><div class="font-semibold">导入 JSON 恢复存档</div><div class="text-[10px] text-slate-400">跨手机与电脑同步数据</div></div>
+                </button>
+                <div class="my-1 border-t border-slate-200/60 dark:border-white/10"></div>
+                <button onclick="openRolloverModal(); closeDataMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-white/10 transition text-left">
+                  <i data-lucide="copy-plus" class="w-4 h-4 text-sky-500 shrink-0"></i>
+                  <div><div class="font-semibold">从其他月份复制模板</div><div class="text-[10px] text-slate-400">一键沿用收入/固定支出/定投</div></div>
+                </button>
+              </div>
+              <input id="jsonImportInput" type="file" accept=".json,application/json" class="hidden" onchange="handleJSONFileSelected(event)" />
+            </div>
+
+            <button onclick="openResetModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium glass-btn text-rose-600 dark:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">重置示例</span>
+            </button>
+
+            <button onclick="toggleTheme()" title="切换深浅色主题" class="hidden xl:flex p-2 rounded-full glass-btn text-slate-600 dark:text-slate-300 hover:scale-105 transition">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- Empty Month Banner -->
+    <section id="newMonthInitBanner" class="hidden liquid-glass rounded-[24px] p-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-2xl liquid-glass-accent text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              开启 <span id="bannerMonthLabel" class="text-indigo-600 dark:text-indigo-400 tabular-nums"></span> 全新月度账本
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+              当前月份尚无记录。可一键沿用最近月份的<strong>收入来源、固定支出与定投标的</strong>（自动重置扣款/定投勾选并清空一次性大笔支出），或加载示例模板。
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnQuickCopyPrev" onclick="copyFromNearestMonth()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold liquid-glass-accent text-white hover:opacity-95 transition">
+            <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+            <span id="btnQuickCopyPrevText">一键沿用最近月份常规模板</span>
+          </button>
+          <button onclick="loadDemoToCurrentMonth()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold glass-btn text-slate-700 dark:text-slate-200 hover:bg-white/90 transition">
+            <i data-lucide="layout-template" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <span>加载新马双币示例</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top 5 KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="liquid-glass rounded-[24px] p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">本月总收入</span>
+          <span class="w-8 h-8 rounded-2xl bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="coins" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiIncomeBody" class="flex-1 flex flex-col justify-center"></div>
+      </div>
+
+      <div class="liquid-glass rounded-[24px] p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">固定支出总额</span>
+          <span class="w-8 h-8 rounded-2xl bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiFixedBody" class="flex-1 flex flex-col justify-center"></div>
+      </div>
+
+      <div class="liquid-glass rounded-[24px] p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">大笔支出记账</span>
+          <span class="w-8 h-8 rounded-2xl bg-amber-500/14 dark:bg-amber-400/15 text-amber-600 dark:text-amber-300 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiLargeBody" class="flex-1 flex flex-col justify-center"></div>
+      </div>
+
+      <div class="liquid-glass-accent rounded-[24px] p-4 sm:p-5 text-white flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">定投标的投入</span>
+          <span class="w-8 h-8 rounded-2xl bg-white/20 text-white flex items-center justify-center backdrop-blur-sm"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiAllocBody" class="flex-1 flex flex-col justify-center"></div>
+      </div>
+
+      <div id="kpiRemainingCard" class="liquid-glass rounded-[24px] p-4 sm:p-5 flex flex-col justify-between transition-all sm:col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between mb-3">
+          <span id="kpiRemainingTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">剩余自由结余</span>
+          <span id="kpiRemainingIcon" class="w-8 h-8 rounded-2xl bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiRemainingBody" class="flex-1 flex flex-col justify-center"></div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left 7 Cols: 4 Editable Business Tables -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 1. 收入来源 -->
+        <section class="liquid-glass rounded-[24px] p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/50 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-2xl bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">收入来源</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">分别录入新币 SGD 或马币 MYR 收入，自动计算占同币种总收入百分比</p>
+              </div>
+            </div>
+            <button onclick="addIncomeItem()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold glass-btn text-indigo-600 dark:text-indigo-300 hover:bg-white/90 dark:hover:bg-white/15 transition self-start sm:self-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>新增收入</span>
+            </button>
+          </div>
+          <div class="mt-3 overflow-x-auto -mx-2 px-2">
+            <table class="w-full min-w-[520px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/60 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-3 w-[38%]">收入名称</th>
+                  <th class="py-2.5 px-2 w-[16%]">币种</th>
+                  <th class="py-2.5 px-2 w-[22%]">金额</th>
+                  <th class="py-2.5 pl-2 pr-1 w-[19%] text-right">同币种收入占比</th>
+                  <th class="py-2.5 pl-1 w-[5%] text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="incomeTableBody" class="divide-y divide-slate-200/45 dark:divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="incomeFooterSummary" class="mt-4 pt-3.5 border-t border-slate-200/50 dark:border-white/10"></div>
+        </section>
+
+        <!-- 2. 固定支出清单 -->
+        <section class="liquid-glass rounded-[24px] p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200/50 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-2xl bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300 flex items-center justify-center"><i data-lucide="list-todo" class="w-4 h-4"></i></div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">固定支出清单</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">按 SGD 与 MYR 独立列出每月固定开销，勾选追踪已扣款与待扣款进度</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <span id="fixedPaidBadgeTop" class="text-[11px] font-semibold tabular-nums px-3 py-1.5 rounded-full bg-rose-500/10 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300">已扣款 0 / 0 项</span>
+              <button onclick="addFixedExpense()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-rose-600/90 hover:bg-rose-600 text-white transition shadow-sm shadow-rose-500/20">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>新增固定支出</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-slate-200/45 dark:border-white/10 text-[11px]">
+            <div class="flex items-center gap-1 glass-well p-0.5 rounded-full">
+              <span class="text-slate-400 font-medium pl-2.5 pr-1">排序</span>
+              <button id="fixSortDefault" onclick="setFixedSort('DEFAULT')" class="px-2.5 py-1 rounded-full font-semibold transition">默认顺序</button>
+              <button id="fixSortUnpaid" onclick="setFixedSort('UNPAID')" class="px-2.5 py-1 rounded-full font-semibold transition">待扣款优先</button>
+              <button id="fixSortAmount" onclick="setFixedSort('AMOUNT_DESC')" class="px-2.5 py-1 rounded-full font-semibold transition">金额降序</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="markAllFixedPaid(true)" class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">全部标为已扣</button>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <button onclick="markAllFixedPaid(false)" class="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:underline font-medium">重置已扣状态</button>
+            </div>
+          </div>
+
+          <div class="mt-2 overflow-x-auto -mx-2 px-2">
+            <table class="w-full min-w-[610px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/60 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-2 w-[7%] text-center">已扣</th>
+                  <th class="py-2.5 pr-2 w-[26%]">支出项目名称</th>
+                  <th class="py-2.5 px-2 w-[17%]">固定分类</th>
+                  <th class="py-2.5 px-2 w-[13%]">币种</th>
+                  <th class="py-2.5 px-2 w-[17%]">金额</th>
+                  <th class="py-2.5 pl-2 pr-1 w-[16%] text-right">同币种占比</th>
+                  <th class="py-2.5 pl-1 w-[4%] text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="fixedExpenseTableBody" class="divide-y divide-slate-200/45 dark:divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="fixedFooterSummary" class="mt-4 pt-3.5 border-t border-slate-200/50 dark:border-white/10"></div>
+        </section>
+
+        <!-- 3. 大笔支出小记账 -->
+        <section class="liquid-glass rounded-[24px] p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200/50 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-2xl bg-amber-500/14 dark:bg-amber-400/15 text-amber-600 dark:text-amber-300 flex items-center justify-center"><i data-lucide="notebook-pen" class="w-4 h-4"></i></div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">大笔支出小记账</h2>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/12 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300">自由分类账本</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400">自由新增/改名/换色/删除专属消费分类，灵活切换扣减本月收入或动用存款</p>
+              </div>
+            </div>
+            <button onclick="addLargeExpense()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-500/95 hover:bg-amber-500 text-white transition shadow-sm shadow-amber-500/20 shrink-0 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>记一笔大额支出</span>
+            </button>
+          </div>
+
+          <div id="largeCategoryFilterBar" class="flex flex-wrap items-center gap-1.5 py-2.5 border-b border-slate-200/45 dark:border-white/10"></div>
+
+          <div class="mt-2 overflow-x-auto -mx-2 px-2">
+            <table class="w-full min-w-[660px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/60 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-2 w-[15%]">日期</th>
+                  <th class="py-2.5 pr-2 w-[24%]">消费项目 / 备注</th>
+                  <th class="py-2.5 px-2 w-[17%]">自定义分类</th>
+                  <th class="py-2.5 px-2 w-[12%]">币种</th>
+                  <th class="py-2.5 px-2 w-[16%]">金额</th>
+                  <th class="py-2.5 px-1 w-[12%] text-center" title="开启=扣减本月现金流结余；关闭=动用存款·不扣本月收入">扣本月</th>
+                  <th class="py-2.5 pl-1 w-[4%] text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="largeExpenseTableBody" class="divide-y divide-slate-200/45 dark:divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="largeFooterSummary" class="mt-3 pt-3.5 border-t border-slate-200/50 dark:border-white/10"></div>
+        </section>
+
+        <!-- 4. 我的定投标的物 -->
+        <section class="liquid-glass rounded-[24px] p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/50 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-2xl bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="candlestick-chart" class="w-4 h-4"></i></div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">我的定投标的物</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">按固定金额自由填写各定投标的，勾选追踪执行进度，自动计算权重%与可支配%</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <span id="allocExecBadgeTop" class="text-[11px] font-semibold tabular-nums px-3 py-1.5 rounded-full bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300">已执行 0 / 0 项</span>
+              <button onclick="addAllocationBucket()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold liquid-glass-accent text-white hover:opacity-95 transition shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>新增定投标的</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 overflow-x-auto -mx-2 px-2">
+            <table class="w-full min-w-[690px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/60 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-2 w-[7%] text-center">已投</th>
+                  <th class="py-2.5 pr-2 w-[24%]">定投标的名称</th>
+                  <th class="py-2.5 px-2 w-[16%]">资产类别</th>
+                  <th class="py-2.5 px-2 w-[12%]">投入币种</th>
+                  <th class="py-2.5 px-2 w-[21%]">计划定投固定金额</th>
+                  <th class="py-2.5 pl-2 pr-1 w-[16%] text-right">同币种自动占比</th>
+                  <th class="py-2.5 pl-1 w-[4%] text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="allocationTableBody" class="divide-y divide-slate-200/45 dark:divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="allocationSummaryFooter" class="mt-4 pt-3.5 border-t border-slate-200/50 dark:border-white/10 space-y-3"></div>
+        </section>
+
+      </div>
+
+      <!-- Right 5 Cols: Sticky Visual Analysis Sidebar -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-6">
+
+        <!-- 1. 双币独立现金流健康度诊断 -->
+        <section class="liquid-glass rounded-[24px] p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm shadow-indigo-500/50"></span>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">双币独立现金流健康度诊断</h2>
+            </div>
+            <span class="text-[11px] font-medium text-slate-400">零汇率混算</span>
+          </div>
+          <div id="poolHealthContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- 2. 总收入分配流向双环形图 -->
+        <section class="liquid-glass rounded-[24px] p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">总收入分配流向双环形图</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">固定支出 · 大笔支出 · 定投投入 · 自由结余</p>
+            </div>
+            <span class="p-1.5 rounded-xl glass-well text-slate-500 dark:text-slate-300"><i data-lucide="pie-chart" class="w-4 h-4"></i></span>
+          </div>
+
+          <div id="donutEmptyPlaceholder" class="hidden py-10 text-center text-xs text-slate-400">当前视角暂无分配流向数据</div>
+
+          <div id="donutGridWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div id="donutBoxSGD" class="flex flex-col items-center">
+              <div class="text-xs font-bold mb-1.5"><span class="px-2.5 py-0.5 rounded-full bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300">🇸🇬 SGD 新币流向</span></div>
+              <div class="relative w-full h-[200px] flex items-center justify-center"><canvas id="donutChartSGD"></canvas></div>
+              <div id="donutOverHintSGD" class="mt-1 text-[11px] font-semibold text-orange-600 dark:text-orange-400 hidden"></div>
+            </div>
+            <div id="donutBoxMYR" class="flex flex-col items-center">
+              <div class="text-xs font-bold mb-1.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-600 dark:text-emerald-300">🇲🇾 MYR 马币流向</span></div>
+              <div class="relative w-full h-[200px] flex items-center justify-center"><canvas id="donutChartMYR"></canvas></div>
+              <div id="donutOverHintMYR" class="mt-1 text-[11px] font-semibold text-orange-600 dark:text-orange-400 hidden"></div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-200/50 dark:border-white/10 flex flex-wrap items-center justify-center gap-3.5 text-[11px] text-slate-600 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>固定支出</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>大笔支出(扣本月)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>定投投入</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>自由结余</span>
+          </div>
+        </section>
+
+        <!-- 3. 定投标的物组合仓位分布 -->
+        <section class="liquid-glass rounded-[24px] p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">我的定投标的物组合仓位分布</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">按 SGD 与 MYR 分组查看定投标的权重占比与金额</p>
+            </div>
+            <span class="p-1.5 rounded-xl bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300"><i data-lucide="layers" class="w-4 h-4"></i></span>
+          </div>
+          <div id="dcaPortfolioContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- 4. 双币定投复利财富推演 -->
+        <section class="liquid-glass rounded-[24px] p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">双币定投复利财富推演</h3>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-violet-500/12 dark:bg-violet-400/15 text-violet-600 dark:text-violet-300">长期主义</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">按当前月定投额分别独立测算 SGD 与 MYR 复利资产</p>
+            </div>
+            <span class="p-1.5 rounded-xl bg-violet-500/12 dark:bg-violet-400/15 text-violet-600 dark:text-violet-300"><i data-lucide="sprout" class="w-4 h-4"></i></span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl glass-subcard space-y-3 mb-3.5">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-600 dark:text-slate-300">预期年化收益率</span>
+                <span id="compoundRateLabel" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-300">7.0% / 年</span>
+              </div>
+              <input id="compoundRateSlider" type="range" min="3" max="15" step="0.5" value="7" oninput="updateCompoundParams('rate', this.value)" class="w-full cursor-pointer" />
+            </div>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">定投周期</span>
+              <div id="compoundYearsGroup" class="flex items-center gap-1 flex-wrap justify-end"></div>
+            </div>
+          </div>
+          <div id="compoundResultContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- 5. 支出与定投明细排行榜 -->
+        <section class="liquid-glass rounded-[24px] p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">支出与定投明细排行榜</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">按单币种金额从高到低横向对比各项明细</p>
+            </div>
+            <div class="flex items-center glass-well p-0.5 rounded-full shrink-0">
+              <button id="rankTabSGD" onclick="setRankingTab('SGD')" class="px-3 py-1 rounded-full text-[11px] font-bold transition">🇸🇬 SGD</button>
+              <button id="rankTabMYR" onclick="setRankingTab('MYR')" class="px-3 py-1 rounded-full text-[11px] font-bold transition">🇲🇾 MYR</button>
+            </div>
+          </div>
+          <div id="rankingContainer" class="space-y-3"></div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Floating Liquid Glass Category Portal -->
+  <div id="floatingCategoryPortal" onclick="event.stopPropagation()" class="fixed z-50 hidden w-56 rounded-[22px] liquid-popover p-2.5 space-y-2">
+    <div class="flex items-center gap-1.5 glass-input focus-within:border-amber-500 rounded-xl px-2.5 py-1.5">
+      <input id="portalQuickCatInput" type="text" placeholder="敲入新分类并回车..." onkeydown="handlePortalQuickCategoryKey(event)" class="w-full bg-transparent text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none" />
+      <button type="button" onclick="createAndAssignPortalCategory()" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white shrink-0 transition">新建</button>
+    </div>
+    <div id="portalCategoryOptionsList" class="max-h-48 overflow-y-auto space-y-0.5 pr-0.5"></div>
+  </div>
+
+  <!-- Modal 1: FX Transfer -->
+  <div id="fxTransferModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/35 backdrop-blur-md p-4">
+    <div class="liquid-popover rounded-[28px] max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">双币跨境换汇划转记账</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">两边账本独立记账 · 绝不全局混算汇率</p>
+          </div>
+        </div>
+        <button onclick="closeFxTransferModal()" class="p-1.5 rounded-full glass-btn text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">换汇划转方向</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="fxDirSGD2MYR" onclick="setFxDirection('SGD_TO_MYR')" class="py-2.5 px-3 rounded-2xl text-xs font-bold border transition flex items-center justify-center gap-1.5">🇸🇬 SGD ➔ 🇲🇾 MYR</button>
+            <button type="button" id="fxDirMYR2SGD" onclick="setFxDirection('MYR_TO_SGD')" class="py-2.5 px-3 rounded-2xl text-xs font-bold border transition flex items-center justify-center gap-1.5">🇲🇾 MYR ➔ 🇸🇬 SGD</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="fxOutLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">划出新币金额 (SGD)</label>
+            <div class="flex items-center glass-input focus-within:border-indigo-500 rounded-2xl px-3 py-2">
+              <span id="fxOutSym" class="text-xs font-bold text-slate-400 mr-1.5">S$</span>
+              <input id="fxOutAmount" type="number" min="0" step="50" value="500" oninput="updateFxImpliedRate()" class="w-full bg-transparent text-sm font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none text-right" />
+            </div>
+          </div>
+          <div>
+            <label id="fxInLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">实际到账马币 (MYR)</label>
+            <div class="flex items-center glass-input focus-within:border-emerald-500 rounded-2xl px-3 py-2">
+              <span id="fxInSym" class="text-xs font-bold text-slate-400 mr-1.5">RM</span>
+              <input id="fxInAmount" type="number" min="0" step="100" value="1650" oninput="updateFxImpliedRate()" class="w-full bg-transparent text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400 focus:outline-none text-right" />
+            </div>
+          </div>
+        </div>
+        <div class="px-3.5 py-2.5 rounded-2xl glass-subcard flex items-center justify-between text-xs">
+          <span class="text-slate-600 dark:text-slate-300 font-medium">本次实际成交汇率参考</span>
+          <span id="fxImpliedRateBadge" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-300">1 SGD = 3.3000 MYR</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">划出方记账方式</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-start gap-2 p-2.5 rounded-2xl glass-subcard cursor-pointer hover:bg-white/80 dark:hover:bg-white/10 transition">
+              <input type="radio" name="fxSourceMode" value="CURRENT" checked class="mt-0.5 text-indigo-600" />
+              <div><div class="font-bold text-slate-800 dark:text-slate-100">扣减当月收入结余</div><div class="text-[10px] text-slate-400">计入划出币种大笔支出(扣本月)</div></div>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-2xl glass-subcard cursor-pointer hover:bg-white/80 dark:hover:bg-white/10 transition">
+              <input type="radio" name="fxSourceMode" value="RESERVE" class="mt-0.5 text-indigo-600" />
+              <div><div class="font-bold text-slate-800 dark:text-slate-100">动用历史存款换汇</div><div class="text-[10px] text-slate-400">不扣减划出币种当月收入结余</div></div>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">换汇渠道或备注（选填）</label>
+          <input id="fxNoteInput" type="text" placeholder="例如：Wise 跨境汇款 / CIMB 换汇补仓" class="w-full glass-input focus:border-indigo-500 rounded-2xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button onclick="closeFxTransferModal()" class="px-4 py-2 rounded-full text-xs font-semibold glass-btn text-slate-700 dark:text-slate-300 hover:bg-white/90 transition">取消</button>
+        <button onclick="confirmFxTransfer()" class="px-4 py-2 rounded-full text-xs font-semibold liquid-glass-accent text-white hover:opacity-95 transition flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>生成双边独立账单</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Rollover Template -->
+  <div id="rolloverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/35 backdrop-blur-md p-4">
+    <div class="liquid-popover rounded-[28px] max-w-sm w-full p-6">
+      <div class="w-11 h-11 rounded-2xl bg-sky-500/12 dark:bg-sky-400/15 text-sky-600 dark:text-sky-300 flex items-center justify-center mb-4"><i data-lucide="copy-plus" class="w-5 h-5"></i></div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">复制历史月份常规模板</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+        选择一个已有数据的月份，将其<strong>收入来源、固定支出清单与定投标的物</strong>复制到当前月份（<span id="rolloverTargetMonthText" class="font-bold text-slate-700 dark:text-slate-200 tabular-nums"></span>），并自动重置勾选状态、清空一次性大笔支出。
+      </p>
+      <div class="mt-4">
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">选择来源月份</label>
+        <select id="rolloverSourceSelect" class="w-full glass-input rounded-2xl px-3 py-2 text-xs font-bold tabular-nums text-slate-800 dark:text-slate-100 focus:outline-none"></select>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button onclick="closeRolloverModal()" class="px-4 py-2 rounded-full text-xs font-semibold glass-btn text-slate-700 dark:text-slate-300 hover:bg-white/90 transition">取消</button>
+        <button onclick="confirmRolloverFromModal()" class="px-4 py-2 rounded-full text-xs font-semibold liquid-glass-accent text-white hover:opacity-95 transition">确认复制覆盖当月</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Reset Demo Data -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/35 backdrop-blur-md p-4">
+    <div class="liquid-popover rounded-[28px] max-w-sm w-full p-6">
+      <div class="w-11 h-11 rounded-2xl bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-4"><i data-lucide="rotate-ccw" class="w-5 h-5"></i></div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">恢复当月预设示例数据？</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+        此操作会将当前所选月份（<span id="resetMonthText" class="font-bold text-slate-700 dark:text-slate-200 tabular-nums"></span>）恢复为新马双币种默认示例模板（不影响其他月份存档）。
+      </p>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-full text-xs font-semibold glass-btn text-slate-700 dark:text-slate-300 hover:bg-white/90 transition">取消</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm shadow-rose-500/25">确认重置当月</button>
+  <!-- Modal 4: Custom Header Branding & iOS Liquid Glass App Icon Modal -->
+  <div id="brandEditModal" onclick="if(event.target===this)closeBrandEditModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/35 backdrop-blur-md p-4">
+    <div class="liquid-popover rounded-[28px] max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div id="modalPreviewIconBox" class="w-11 h-11 rounded-[14px] shadow-md ring-1 ring-white/50 dark:ring-white/15 overflow-hidden shrink-0"></div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">更换图标与专属账本名称</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">挑选喜欢的 iOS 液态玻璃立体图标，或自由定制账本名字</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeBrandEditModal()" class="p-1.5 rounded-full glass-btn text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 5 Bespoke Multi-Layered iOS Liquid Glass SVG App Icons -->
+      <div class="mb-4">
+        <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">选择账本立体玻璃图标</div>
+        <div id="brandIconPickerGrid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- 5 One-Click Curated Presets -->
+      <div class="mb-4">
+        <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">精选命名预设（点击一键套用）</div>
+        <div id="brandPresetsList" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+      <!-- 3 Free-Text Custom Inputs -->
+      <div class="space-y-3 pt-3 border-t border-slate-200/60 dark:border-white/10">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">账本主标题</label>
+            <input
+              id="brandTitleInput"
+              type="text"
+              maxlength="32"
+              placeholder="例如：智能资金记录本"
+              onkeydown="if(event.key==='Enter')saveBrandCustomization()"
+              class="w-full glass-input focus:border-indigo-500 rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">右侧胶囊标签 <span class="font-normal text-slate-400">(可留空)</span></label>
+            <input
+              id="brandBadgeInput"
+              type="text"
+              maxlength="16"
+              placeholder="例如：私人双币账本"
+              onkeydown="if(event.key==='Enter')saveBrandCustomization()"
+              class="w-full glass-input focus:border-indigo-500 rounded-2xl px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-300 focus:outline-none"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">底部副标题签名</label>
+          <input
+            id="brandSubtitleInput"
+            type="text"
+            maxlength="64"
+            placeholder="例如：记录每一笔收入、日常开销与定投积累 · SGD & MYR 独立记账"
+            onkeydown="if(event.key==='Enter')saveBrandCustomization()"
+            class="w-full glass-input focus:border-indigo-500 rounded-2xl px-3.5 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button type="button" onclick="closeBrandEditModal()" class="px-4 py-2 rounded-full text-xs font-semibold glass-btn text-slate-700 dark:text-slate-300 hover:bg-white/90 transition">取消</button>
+        <button type="button" onclick="saveBrandCustomization()" class="px-4 py-2 rounded-full text-xs font-semibold liquid-glass-accent text-white hover:opacity-95 transition flex items-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>保存图标与名称</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic-Island-Style Frosted Capsule Toast -->
+  <div id="toastBox" class="fixed bottom-6 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-slate-900/82 dark:bg-slate-800/88 backdrop-blur-2xl border border-white/20 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-medium flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toastMessage">已自动保存</span>
+      </div>
+      <button id="toastUndoBtn" onclick="performUndoDelete()" class="hidden px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition shrink-0">撤回删除</button>
+    </div>
+  </div>
+
+  <script>
+    // Sandbox-safe storage wrapper
+    const memStore = {};
+    function safeGet(key) {
+      try { if (window.localStorage) return window.localStorage.getItem(key); } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    }
+    function safeSet(key, val) {
+      memStore[key] = String(val);
+      try { if (window.localStorage) window.localStorage.setItem(key, String(val)); } catch (e) {}
+    }
+    function safeIcons() {
+      try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (e) {}
+    }
+
+    const STORAGE_KEY_V6 = 'dual_currency_fintech_workspace_v6';
+    const LEGACY_KEY_V5 = 'dual_currency_fintech_workspace_v5';
+    const THEME_KEY = 'dual_currency_theme_v5';
+
+    const CURR_META = {
+      SGD: { code: 'SGD', sym: 'S$', flag: '🇸🇬', cn: '新币', badge: 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400', text: 'text-indigo-600 dark:text-indigo-400' },
+      MYR: { code: 'MYR', sym: 'RM', flag: '🇲🇾', cn: '马币', badge: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400', text: 'text-emerald-600 dark:text-emerald-400' }
+    };
+    const CURRENCIES = ['SGD', 'MYR'];
+    const INCOME_COLORS = ['#4f46e5', '#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b'];
+    const PALETTE = ['#4f46e5', '#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#14b8a6'];
+    const FIXED_CATEGORIES = ['房租住宿', '餐饮交通', '车贷交通', '保险保障', '家用赡养', '通讯订阅', '其他固定'];
+    const ASSET_CLASSES = ['美股/全球ETF', '新马股票/REITs', '债券/货币基金', '定存/储蓄险', '加密/另类资产'];
+    const COMPOUND_YEAR_OPTIONS = [3, 5, 10, 15, 20];
+
+    const CURRENT_BRAND_VERSION = 2;
+    const DEFAULT_BRANDING = {
+      brandTitle: '智能资金记录本',
+      brandBadge: '私人双币账本',
+      brandSubtitle: '记录每一笔收入、日常开销与定投积累 · SGD & MYR 独立记账',
+      brandIconId: 'crystal_ledger'
+    };
+
+    // 5 Bespoke Multi-Layered iOS 3D Liquid Glass App Icons
+    const APP_ICON_GALLERY = [
+      {
+        id: 'crystal_ledger',
+        label: '流光玻璃账本',
+        render(uid) {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cl_bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="48%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+              <radialGradient id="cl_glow_${uid}" cx="22%" cy="18%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="cl_coin_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="45%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="cl_card_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#cl_bg_${uid})"/>
+            <rect width="64" height="64" rx="15" fill="url(#cl_glow_${uid})"/>
+            <circle cx="45" cy="20" r="12.5" fill="url(#cl_coin_${uid})"/>
+            <circle cx="45" cy="20" r="9.2" fill="none" stroke="#fef9c3" stroke-opacity="0.7" stroke-width="1.2"/>
+            <g transform="rotate(-5 29 36)">
+              <rect x="10" y="19" width="38" height="32" rx="9" fill="url(#cl_card_${uid})" stroke="#ffffff" stroke-opacity="0.78" stroke-width="1.5"/>
+              <rect x="16" y="26.5" width="14" height="3.6" rx="1.8" fill="#ffffff" fill-opacity="0.95"/>
+              <rect x="16" y="33.5" width="24" height="3.2" rx="1.6" fill="#ffffff" fill-opacity="0.72"/>
+              <rect x="16" y="40" width="17" height="3.2" rx="1.6" fill="#a5f3fc" fill-opacity="0.9"/>
+            </g>
+            <path d="M49 36 L50.6 40.4 L55 42 L50.6 43.6 L49 48 L47.4 43.6 L43 42 L47.4 40.4 Z" fill="#ffffff" fill-opacity="0.95"/>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="1.5"/>
+          </svg>`;
+        }
+      },
+      {
+        id: 'aurora_coins',
+        label: '星芒双币金库',
+        render(uid) {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ac_bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0ea5e9"/>
+                <stop offset="52%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+              <linearGradient id="ac_gold_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="ac_glass_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+                <stop offset="100%" stop-color="#ccfbf1" stop-opacity="0.22"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#ac_bg_${uid})"/>
+            <circle cx="24" cy="26" r="14.5" fill="url(#ac_gold_${uid})"/>
+            <circle cx="24" cy="26" r="10.5" fill="none" stroke="#fef9c3" stroke-opacity="0.72" stroke-width="1.3"/>
+            <path d="M24 20.5 V31.5 M21 23.2 H26.2 C27.5 23.2 27.5 26 26 26 H22.2 C20.8 26 20.8 28.8 22.5 28.8 H27" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            <circle cx="39" cy="37" r="15" fill="url(#ac_glass_${uid})" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.6"/>
+            <circle cx="39" cy="37" r="10.5" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <path d="M35 39.5 L38.2 35.5 L41 38 L44.5 33.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M48 13 L49.4 16.8 L53.2 18.2 L49.4 19.6 L48 23.4 L46.6 19.6 L42.8 18.2 L46.6 16.8 Z" fill="#ffffff"/>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+          </svg>`;
+        }
+      },
+      {
+        id: 'emerald_growth',
+        label: '翡冷翠复利苗',
+        render(uid) {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="eg_bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="50%" stop-color="#059669"/>
+                <stop offset="100%" stop-color="#064e3b"/>
+              </linearGradient>
+              <linearGradient id="eg_bar_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#eg_bg_${uid})"/>
+            <circle cx="17" cy="15" r="16" fill="#a7f3d0" fill-opacity="0.22"/>
+            <rect x="14" y="37" width="8.5" height="14" rx="3.5" fill="url(#eg_bar_${uid})" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.1"/>
+            <rect x="27.5" y="29" width="8.5" height="22" rx="3.5" fill="url(#eg_bar_${uid})" stroke="#ffffff" stroke-opacity="0.68" stroke-width="1.1"/>
+            <rect x="41" y="20" width="8.5" height="31" rx="3.5" fill="url(#eg_bar_${uid})" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.2"/>
+            <path d="M15 28 C23 27 32 21 44 13" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M38.5 12.2 L45.2 12.2 L44.2 18.8" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="15" cy="28" r="2.6" fill="#fef08a"/>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+          </svg>`;
+        }
+      },
+      {
+        id: 'obsidian_card',
+        label: '曜石黑金卡',
+        render(uid) {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="oc_bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="50%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </linearGradient>
+              <linearGradient id="oc_gold_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef3c7"/>
+                <stop offset="45%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#92400e"/>
+              </linearGradient>
+              <linearGradient id="oc_glass_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.07"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#oc_bg_${uid})"/>
+            <circle cx="48" cy="16" r="14" fill="#f59e0b" fill-opacity="0.28"/>
+            <g transform="rotate(-7 32 33)">
+              <rect x="10" y="18" width="44" height="29" rx="7.5" fill="url(#oc_glass_${uid})" stroke="url(#oc_gold_${uid})" stroke-width="1.6"/>
+              <rect x="16" y="25" width="9.5" height="7" rx="2" fill="url(#oc_gold_${uid})"/>
+              <rect x="16" y="37.5" width="18" height="3" rx="1.5" fill="#fde68a" fill-opacity="0.85"/>
+              <circle cx="43" cy="38.5" r="3.8" fill="#f59e0b" fill-opacity="0.9"/>
+              <circle cx="46.8" cy="38.5" r="3.8" fill="#fde68a" fill-opacity="0.78"/>
+            </g>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5"/>
+          </svg>`;
+        }
+      },
+      {
+        id: 'sunset_journal',
+        label: '朝霞手账本',
+        render(uid) {
+          return `<svg viewBox="0 0 64 64" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sj_bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fb923c"/>
+                <stop offset="50%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+              <linearGradient id="sj_book_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="15" fill="url(#sj_bg_${uid})"/>
+            <rect x="15" y="12" width="35" height="41" rx="8" fill="url(#sj_book_${uid})" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.5"/>
+            <line x1="22" y1="13" x2="22" y2="52" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.4"/>
+            <path d="M37 12.5 V26 L40.5 23.2 L44 26 V12.5 Z" fill="#fef08a"/>
+            <circle cx="35.5" cy="36.5" r="6.8" fill="#ffffff" fill-opacity="0.28" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.3"/>
+            <path d="M35.5 32.5 L36.6 35.4 L39.5 36.5 L36.6 37.6 L35.5 40.5 L34.4 37.6 L31.5 36.5 L34.4 35.4 Z" fill="#ffffff"/>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#ffffff" stroke-opacity="0.36" stroke-width="1.5"/>
+          </svg>`;
+        }
+      }
+    ];
+
+    function getAppIconSvg(iconId, uidPrefix = 'hdr') {
+      const found = APP_ICON_GALLERY.find(x => x.id === iconId) || APP_ICON_GALLERY[0];
+      return found.render(uidPrefix);
+    }
+
+    const BRAND_PRESETS = [
+      {
+        title: '智能资金记录本',
+        badge: '私人双币账本',
+        subtitle: '记录每一笔收入、日常开销与定投积累 · SGD & MYR 独立记账',
+        iconId: 'crystal_ledger'
+      },
+      {
+        title: '我的资金记录本',
+        badge: '私人双币账本',
+        subtitle: '把自己的每一分钱都记清楚 · 新马双币独立分账',
+        iconId: 'aurora_coins'
+      },
+      {
+        title: '我的私人资金手账',
+        badge: '日常资金记录',
+        subtitle: '温柔记录日常现金流、消费与储蓄点滴',
+        iconId: 'sunset_journal'
+      },
+      {
+        title: '随身双币小金库',
+        badge: 'SGD · MYR',
+        subtitle: '专注记录自己的现金流、开销与长期定投复利',
+        iconId: 'emerald_growth'
+      },
+      {
+        title: '只能资金记录本',
+        badge: '专属记账空间',
+        subtitle: '纯粹记录自己的每一笔资金与定投积累 · SGD & MYR 独立记账',
+        iconId: 'obsidian_card'
+      }
+    ];
+
+    let modalSelectedIconId = DEFAULT_BRANDING.brandIconId;
+
+    const CUSTOM_TAG_COLORS = [
+      { key: 'sky', hex: '#0ea5e9', badge: 'bg-sky-50 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 border-sky-200/70 dark:border-sky-800' },
+      { key: 'amber', hex: '#f59e0b', badge: 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-200/70 dark:border-amber-800' },
+      { key: 'rose', hex: '#f43f5e', badge: 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-800' },
+      { key: 'emerald', hex: '#10b981', badge: 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800' },
+      { key: 'violet', hex: '#8b5cf6', badge: 'bg-violet-50 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border-violet-200/70 dark:border-violet-800' },
+      { key: 'pink', hex: '#ec4899', badge: 'bg-pink-50 dark:bg-pink-950/80 text-pink-700 dark:text-pink-300 border-pink-200/70 dark:border-pink-800' },
+      { key: 'teal', hex: '#14b8a6', badge: 'bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 border-teal-200/70 dark:border-teal-800' },
+      { key: 'slate', hex: '#64748b', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700' }
+    ];
+
+    function getDefaultBigCategories() {
+      return [
+        { name: '数码家电', color: 'sky' },
+        { name: '旅行机酒', color: 'amber' },
+        { name: '医疗保健', color: 'rose' },
+        { name: '购物穿搭', color: 'pink' },
+        { name: '人情礼金', color: 'violet' },
+        { name: '跨境换汇', color: 'emerald' },
+        { name: '其他大额', color: 'slate' }
+      ];
+    }
+
+    let catUiState = { isAddingNew: false, newCatDraft: '', newCatColor: 'emerald', isManaging: false, renamingTarget: null, renameDraft: '', openRowDropdownId: null };
+    let fxModalState = { direction: 'SGD_TO_MYR' };
+    let lastDeletedSnapshot = null;
+    let donutCharts = { SGD: null, MYR: null };
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getCurrentMonthKey() { return getTodayDateStr().slice(0, 7); }
+    function getDefaultDateForMonth(mKey) {
+      const t = getTodayDateStr();
+      return t.startsWith(mKey) ? t : `${mKey}-01`;
+    }
+
+    function getDemoMonthLedger(monthKey) {
+      const mKey = monthKey || getCurrentMonthKey();
+      const d1 = `${mKey}-10`, d2 = getDefaultDateForMonth(mKey);
+      return {
+        incomes: [
+          { id: 'inc_1', name: '新加坡主业月薪', currency: 'SGD', amount: 4800, color: '#4f46e5' },
+          { id: 'inc_2', name: '副业/奖金收入', currency: 'MYR', amount: 3500, color: '#10b981' }
+        ],
+        fixedExpenses: [
+          { id: 'fix_1', name: '新加坡房租与水电网', category: '房租住宿', currency: 'SGD', amount: 1200, paid: true },
+          { id: 'fix_2', name: '日常餐饮与地铁公交', category: '餐饮交通', currency: 'SGD', amount: 550, paid: true },
+          { id: 'fix_3', name: '马来西亚车贷与路税', category: '车贷交通', currency: 'MYR', amount: 950, paid: true },
+          { id: 'fix_4', name: '父母家用赡养与保险', category: '家用赡养', currency: 'MYR', amount: 800, paid: false }
+        ],
+        largeExpenses: [
+          { id: 'lrg_1', date: d1, name: '添置 4K 显示器与办公配件', category: '数码家电', currency: 'SGD', amount: 450, deductFromCurrent: true },
+          { id: 'lrg_2', date: d2, name: '跨年短途旅行机酒预订', category: '旅行机酒', currency: 'SGD', amount: 680, deductFromCurrent: false },
+          { id: 'lrg_3', date: d2, name: '返马亲友婚礼红包礼金', category: '人情礼金', currency: 'MYR', amount: 500, deductFromCurrent: true }
+        ],
+        allocations: [
+          { id: 'alloc_1', name: 'CSPX / VOO 标普500 ETF', assetClass: '美股/全球ETF', currency: 'SGD', amount: 1100, color: '#4f46e5', executed: true },
+          { id: 'alloc_2', name: 'QQQ 纳指100', assetClass: '美股/全球ETF', currency: 'SGD', amount: 500, color: '#0ea5e9', executed: true },
+          { id: 'alloc_3', name: '新加坡储蓄债券 SSB', assetClass: '债券/货币基金', currency: 'SGD', amount: 400, color: '#8b5cf6', executed: false },
+          { id: 'alloc_4', name: '马股高股息 / ASB', assetClass: '新马股票/REITs', currency: 'MYR', amount: 800, color: '#10b981', executed: true }
+        ]
+      };
+    }
+
+    function createEmptyMonthLedger() {
+      return { incomes: [], fixedExpenses: [], largeExpenses: [], allocations: [] };
+    }
+
+    function sanitizeMonthLedger(raw, bigCats, mKey) {
+      const defDate = getDefaultDateForMonth(mKey || getCurrentMonthKey());
+      const inc = Array.isArray(raw?.incomes) ? raw.incomes : [];
+      const fix = Array.isArray(raw?.fixedExpenses) ? raw.fixedExpenses : [];
+      const lrg = Array.isArray(raw?.largeExpenses) ? raw.largeExpenses : [];
+      const alc = Array.isArray(raw?.allocations) ? raw.allocations : [];
+
+      lrg.forEach(x => {
+        const cn = (x && typeof x.category === 'string' && x.category.trim()) ? x.category.trim() : '未分类';
+        if (!bigCats.some(c => c.name === cn)) {
+          bigCats.push({ name: cn, color: CUSTOM_TAG_COLORS[bigCats.length % CUSTOM_TAG_COLORS.length].key });
+        }
+      });
+
+      return {
+        incomes: inc.map((x, i) => ({
+          id: x.id || `inc_${Date.now()}_${i}`,
+          name: x.name || '收入来源',
+          currency: x.currency === 'MYR' ? 'MYR' : 'SGD',
+          amount: Math.max(0, Number(x.amount) || 0),
+          color: x.color || INCOME_COLORS[i % INCOME_COLORS.length]
+        })),
+        fixedExpenses: fix.map((x, i) => ({
+          id: x.id || `fix_${Date.now()}_${i}`,
+          name: x.name || '固定支出',
+          category: FIXED_CATEGORIES.includes(x.category) ? x.category : FIXED_CATEGORIES[0],
+          currency: x.currency === 'MYR' ? 'MYR' : 'SGD',
+          amount: Math.max(0, Number(x.amount) || 0),
+          paid: Boolean(x.paid)
+        })),
+        largeExpenses: lrg.map((x, i) => ({
+          id: x.id || `lrg_${Date.now()}_${i}`,
+          date: x.date || defDate,
+          name: x.name || '大笔支出项目',
+          category: (typeof x.category === 'string' && x.category.trim()) ? x.category.trim() : (bigCats[0]?.name || '未分类'),
+          currency: x.currency === 'MYR' ? 'MYR' : 'SGD',
+          amount: Math.max(0, Number(x.amount) || 0),
+          deductFromCurrent: x.deductFromCurrent !== undefined ? Boolean(x.deductFromCurrent) : true
+        })),
+        allocations: alc.map((x, i) => ({
+          id: x.id || `alloc_${Date.now()}_${i}`,
+          name: x.name || '定投标的物',
+          assetClass: ASSET_CLASSES.includes(x.assetClass) ? x.assetClass : ASSET_CLASSES[0],
+          currency: x.currency === 'MYR' ? 'MYR' : 'SGD',
+          amount: Math.max(0, Number(x.amount) || 0),
+          color: x.color || PALETTE[i % PALETTE.length],
+          executed: Boolean(x.executed)
+        }))
+      };
+    }
+
+    function loadWorkspace() {
+      const curM = getCurrentMonthKey();
+      try {
+        const raw6 = safeGet(STORAGE_KEY_V6);
+        if (raw6) {
+          const p = JSON.parse(raw6);
+          if (p && typeof p.ledgers === 'object' && p.ledgers !== null) {
+            const cats = Array.isArray(p.bigExpenseCategories)
+              ? p.bigExpenseCategories.filter(c => c && typeof c.name === 'string' && c.name.trim()).map(c => ({
+                  name: c.name.trim(),
+                  color: CUSTOM_TAG_COLORS.some(tc => tc.key === c.color) ? c.color : 'sky'
+                }))
+              : getDefaultBigCategories();
+            const ledgers = {};
+            Object.keys(p.ledgers).forEach(k => {
+              if (/^\d{4}-\d{2}$/.test(k)) ledgers[k] = sanitizeMonthLedger(p.ledgers[k], cats, k);
+            });
+            const activeM = /^\d{4}-\d{2}$/.test(p.currentMonth) ? p.currentMonth : curM;
+            if (!ledgers[activeM]) ledgers[activeM] = Object.keys(ledgers).length === 0 ? getDemoMonthLedger(activeM) : createEmptyMonthLedger();
+            const needsBrandUpgrade = !p.brandVersion || Number(p.brandVersion) < CURRENT_BRAND_VERSION;
+            const resolvedBrandTitle = needsBrandUpgrade
+              ? DEFAULT_BRANDING.brandTitle
+              : ((typeof p.brandTitle === 'string' && p.brandTitle.trim()) ? p.brandTitle.trim() : DEFAULT_BRANDING.brandTitle);
+            const resolvedBrandBadge = needsBrandUpgrade
+              ? DEFAULT_BRANDING.brandBadge
+              : (typeof p.brandBadge === 'string' ? p.brandBadge.trim() : DEFAULT_BRANDING.brandBadge);
+            const resolvedBrandSubtitle = needsBrandUpgrade
+              ? DEFAULT_BRANDING.brandSubtitle
+              : ((typeof p.brandSubtitle === 'string' && p.brandSubtitle.trim()) ? p.brandSubtitle.trim() : DEFAULT_BRANDING.brandSubtitle);
+            const resolvedIconId = (!needsBrandUpgrade && APP_ICON_GALLERY.some(ic => ic.id === p.brandIconId))
+              ? p.brandIconId
+              : DEFAULT_BRANDING.brandIconId;
+
+            const upgradedWorkspace = {
+              version: 6,
+              brandVersion: CURRENT_BRAND_VERSION,
+              currentMonth: activeM,
+              brandTitle: resolvedBrandTitle,
+              brandBadge: resolvedBrandBadge,
+              brandSubtitle: resolvedBrandSubtitle,
+              brandIconId: resolvedIconId,
+              currencyFilter: ['ALL', 'SGD', 'MYR'].includes(p.currencyFilter) ? p.currencyFilter : 'ALL',
+              largeCategoryFilter: (p.largeCategoryFilter === '全部' || cats.some(c => c.name === p.largeCategoryFilter)) ? (p.largeCategoryFilter || '全部') : '全部',
+              fixedSortMode: ['DEFAULT', 'UNPAID', 'AMOUNT_DESC'].includes(p.fixedSortMode) ? p.fixedSortMode : 'DEFAULT',
+              rankingTab: p.rankingTab === 'MYR' ? 'MYR' : 'SGD',
+              compoundRate: Math.min(20, Math.max(1, Number(p.compoundRate) || 7)),
+              compoundYears: COMPOUND_YEAR_OPTIONS.includes(Number(p.compoundYears)) ? Number(p.compoundYears) : 10,
+              bigExpenseCategories: cats,
+              ledgers
+            };
+            if (needsBrandUpgrade) safeSet(STORAGE_KEY_V6, JSON.stringify(upgradedWorkspace));
+            return upgradedWorkspace;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const raw5 = safeGet(LEGACY_KEY_V5);
+        if (raw5) {
+          const p5 = JSON.parse(raw5);
+          if (p5 && Array.isArray(p5.incomes)) {
+            const cats = getDefaultBigCategories();
+            const migrated = {
+              version: 6, brandVersion: CURRENT_BRAND_VERSION, currentMonth: curM,
+              ...DEFAULT_BRANDING,
+              currencyFilter: 'ALL', largeCategoryFilter: '全部',
+              fixedSortMode: 'DEFAULT', rankingTab: 'SGD', compoundRate: 7, compoundYears: 10,
+              bigExpenseCategories: cats,
+              ledgers: { [curM]: sanitizeMonthLedger(p5, cats, curM) }
+            };
+            safeSet(STORAGE_KEY_V6, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {}
+
+      return {
+        version: 6, brandVersion: CURRENT_BRAND_VERSION, currentMonth: curM,
+        ...DEFAULT_BRANDING,
+        currencyFilter: 'ALL', largeCategoryFilter: '全部',
+        fixedSortMode: 'DEFAULT', rankingTab: 'SGD', compoundRate: 7, compoundYears: 10,
+        bigExpenseCategories: getDefaultBigCategories(),
+        ledgers: { [curM]: getDemoMonthLedger(curM) }
+      };
+    }
+
+    let workspace = loadWorkspace();
+    let state = getActiveState();
+
+    function getActiveState() {
+      if (!workspace.ledgers[workspace.currentMonth]) workspace.ledgers[workspace.currentMonth] = createEmptyMonthLedger();
+      return workspace.ledgers[workspace.currentMonth];
+    }
+    function saveState() { safeSet(STORAGE_KEY_V6, JSON.stringify(workspace)); }
+
+    function formatMoney(amount, curr) {
+      const sym = CURR_META[curr].sym;
+      const n = Number(amount) || 0;
+      return `${n < 0 ? '-' : ''}${sym} ${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function escapeJsStr(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+    function formatMonthLabel(mk) { const [y, m] = String(mk).split('-'); return `${y}年${m}月`; }
+    function isCurrencyVisible(c) { return workspace.currencyFilter === 'ALL' || workspace.currencyFilter === c; }
+    function isLedgerEmpty(l) {
+      return !l || ((!l.incomes || !l.incomes.length) && (!l.fixedExpenses || !l.fixedExpenses.length) && (!l.largeExpenses || !l.largeExpenses.length) && (!l.allocations || !l.allocations.length));
+    }
+    function getNonEmptyLedgerMonths(exclude) {
+      return Object.keys(workspace.ledgers).filter(k => k !== exclude && !isLedgerEmpty(workspace.ledgers[k])).sort().reverse();
+    }
+    function getCategoryColorConfig(name) {
+      const f = (workspace.bigExpenseCategories || []).find(c => c.name === name);
+      return CUSTOM_TAG_COLORS.find(tc => tc.key === (f ? f.color : 'slate')) || CUSTOM_TAG_COLORS[CUSTOM_TAG_COLORS.length - 1];
+    }
+
+    // Core Independent Accounting Engine (Zero-FX)
+    function computeSinglePool(curr) {
+      const inc = state.incomes.filter(i => i.currency === curr);
+      const fix = state.fixedExpenses.filter(f => f.currency === curr);
+      const lrg = state.largeExpenses.filter(l => l.currency === curr);
+      const alc = state.allocations.filter(a => a.currency === curr);
+
+      const totalIncome = inc.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const totalFixed = fix.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const paidFixed = fix.filter(x => x.paid).reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const unpaidFixed = Math.max(0, totalFixed - paidFixed);
+
+      const dedList = lrg.filter(x => x.deductFromCurrent !== false);
+      const resList = lrg.filter(x => x.deductFromCurrent === false);
+      const totalLargeRecorded = lrg.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const totalLargeDeducted = dedList.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const totalLargeReserve = resList.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+
+      const disposable = totalIncome - totalFixed - totalLargeDeducted;
+      const disposablePositive = Math.max(0, disposable);
+      const totalAlloc = alc.reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const executedAlloc = alc.filter(x => x.executed).reduce((s, x) => s + Math.max(0, Number(x.amount) || 0), 0);
+      const remaining = disposable - totalAlloc;
+
+      return {
+        currency: curr,
+        hasIncomeRecords: inc.length > 0,
+        hasFixedRecords: fix.length > 0,
+        hasLargeRecords: lrg.length > 0,
+        hasAllocRecords: alc.length > 0,
+        isActivePool: inc.length > 0 || fix.length > 0 || lrg.length > 0 || alc.length > 0,
+        incomeCount: inc.length,
+        fixedCount: fix.length,
+        paidCount: fix.filter(x => x.paid).length,
+        largeCount: lrg.length,
+        largeReserveCount: resList.length,
+        allocCount: alc.length,
+        executedAllocCount: alc.filter(x => x.executed).length,
+        totalIncome, totalFixed, paidFixed, unpaidFixed,
+        totalLargeRecorded, totalLargeDeducted, totalLargeReserve,
+        disposable, disposablePositive, totalAlloc, executedAlloc, remaining,
+        fixedPctOfIncome: totalIncome > 0 ? (totalFixed / totalIncome) * 100 : 0,
+        allocPctOfIncome: totalIncome > 0 ? (totalAlloc / totalIncome) * 100 : 0,
+        allocPctOfDisposable: disposablePositive > 0 ? (totalAlloc / disposablePositive) * 100 : 0,
+        remainingPctOfIncome: totalIncome > 0 ? (remaining / totalIncome) * 100 : 0,
+        remainingPctOfDisposable: disposablePositive > 0 ? (remaining / disposablePositive) * 100 : 0
+      };
+    }
+
+    function computeMetrics() {
+      const pools = { SGD: computeSinglePool('SGD'), MYR: computeSinglePool('MYR') };
+      return {
+        ...pools,
+        enrichedIncomes: state.incomes.map((x, idx) => {
+          const amt = Math.max(0, Number(x.amount) || 0), p = pools[x.currency];
+          return { ...x, color: x.color || INCOME_COLORS[idx % INCOME_COLORS.length], amt, pctOfSameIncome: p.totalIncome > 0 ? (amt / p.totalIncome) * 100 : 0 };
+        }),
+        enrichedFixed: state.fixedExpenses.map(x => {
+          const amt = Math.max(0, Number(x.amount) || 0), p = pools[x.currency];
+          return { ...x, amt, pctOfSameIncome: p.totalIncome > 0 ? (amt / p.totalIncome) * 100 : 0, pctOfSameFixed: p.totalFixed > 0 ? (amt / p.totalFixed) * 100 : 0 };
+        }),
+        enrichedLarge: state.largeExpenses.map(x => {
+          const amt = Math.max(0, Number(x.amount) || 0), p = pools[x.currency];
+          return { ...x, deductFromCurrent: x.deductFromCurrent !== false, amt, pctOfSameIncome: p.totalIncome > 0 ? (amt / p.totalIncome) * 100 : 0 };
+        }),
+        enrichedAllocations: state.allocations.map((x, idx) => {
+          const amt = Math.max(0, Number(x.amount) || 0), p = pools[x.currency];
+          return {
+            ...x, color: x.color || PALETTE[idx % PALETTE.length], executed: Boolean(x.executed), amt,
+            pctOfSamePortfolio: p.totalAlloc > 0 ? (amt / p.totalAlloc) * 100 : 0,
+            pctOfSameIncome: p.totalIncome > 0 ? (amt / p.totalIncome) * 100 : 0,
+            pctOfSameDisposable: p.disposablePositive > 0 ? (amt / p.disposablePositive) * 100 : 0
+          };
+        })
+      };
+    }
+
+    // Master Render
+    function renderAll(skipInputRebuild = false) {
+      state = getActiveState();
+      const m = computeMetrics();
+      if (workspace.currencyFilter === 'SGD') workspace.rankingTab = 'SGD';
+      if (workspace.currencyFilter === 'MYR') workspace.rankingTab = 'MYR';
+
+      renderBrandingHeader();
+      renderMonthControlsAndBanner();
+
+      ['ALL', 'SGD', 'MYR'].forEach(f => {
+        document.getElementById('filterBtn' + f).className = workspace.currencyFilter === f
+          ? 'px-3 py-1 rounded-full text-xs font-semibold transition-all glass-pill-active text-indigo-600 dark:text-indigo-300'
+          : 'px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      });
+
+      [['fixSortDefault', 'DEFAULT'], ['fixSortUnpaid', 'UNPAID'], ['fixSortAmount', 'AMOUNT_DESC']].forEach(([id, mode]) => {
+        document.getElementById(id).className = workspace.fixedSortMode === mode
+          ? 'px-2.5 py-1 rounded-full font-semibold transition glass-pill-active text-rose-600 dark:text-rose-300'
+          : 'px-2.5 py-1 rounded-full font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white';
+      });
+
+      renderTopKpiCards(m);
+      renderLargeCategoryFilterBar(m);
+      renderIncomeFooter(m);
+      renderFixedFooter(m);
+      renderLargeFooter(m);
+      renderAllocationFooter(m);
+
+      if (!skipInputRebuild) {
+        renderIncomeTable(m);
+        renderFixedExpenseTable(m);
+        renderLargeExpenseTable(m);
+        renderAllocationTable(m);
+      } else {
+        updateCalculatedLabelsInPlace(m);
+      }
+
+      renderPoolHealthOverview(m);
+      updateDonutCharts(m);
+      renderDcaPortfolioWidget(m);
+      renderCompoundWidget(m);
+      renderRankingBars(m);
+      safeIcons();
+    }
+
+    function renderBrandingHeader() {
+      const title = (typeof workspace.brandTitle === 'string' && workspace.brandTitle.trim())
+        ? workspace.brandTitle.trim()
+        : DEFAULT_BRANDING.brandTitle;
+      const badge = typeof workspace.brandBadge === 'string'
+        ? workspace.brandBadge.trim()
+        : DEFAULT_BRANDING.brandBadge;
+      const subtitle = (typeof workspace.brandSubtitle === 'string' && workspace.brandSubtitle.trim())
+        ? workspace.brandSubtitle.trim()
+        : DEFAULT_BRANDING.brandSubtitle;
+      const iconId = APP_ICON_GALLERY.some(ic => ic.id === workspace.brandIconId)
+        ? workspace.brandIconId
+        : DEFAULT_BRANDING.brandIconId;
+
+      const iconBox = document.getElementById('headerAppIconBox');
+      const titleEl = document.getElementById('headerBrandTitle');
+      const badgeEl = document.getElementById('headerBrandBadge');
+      const subEl = document.getElementById('headerBrandSubtitle');
+
+      if (iconBox) iconBox.innerHTML = getAppIconSvg(iconId, 'header_main');
+      if (titleEl) titleEl.textContent = title;
+      if (badgeEl) {
+        badgeEl.textContent = badge;
+        badgeEl.classList.toggle('hidden', !badge);
+      }
+      if (subEl) subEl.textContent = subtitle;
+      document.title = title;
+    }
+
+    function renderBrandIconPicker() {
+      const grid = document.getElementById('brandIconPickerGrid');
+      const previewBox = document.getElementById('modalPreviewIconBox');
+      if (previewBox) previewBox.innerHTML = getAppIconSvg(modalSelectedIconId, 'modal_prev');
+      if (!grid) return;
+
+      grid.innerHTML = APP_ICON_GALLERY.map((ic, idx) => {
+        const active = ic.id === modalSelectedIconId;
+        return `
+          <button
+            type="button"
+            onclick="selectBrandIcon('${ic.id}')"
+            class="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition ${active ? 'glass-pill-active ring-2 ring-indigo-500' : 'glass-subcard hover:bg-white/80 dark:hover:bg-white/10'}"
+          >
+            <div class="w-11 h-11 rounded-[13px] shadow-md overflow-hidden shrink-0">
+              ${ic.render('picker_' + idx)}
+            </div>
+            <span class="text-[10px] font-semibold text-center leading-tight ${active ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300'}">${escapeHtml(ic.label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBrandIcon(iconId) {
+      if (!APP_ICON_GALLERY.some(ic => ic.id === iconId)) return;
+      modalSelectedIconId = iconId;
+      renderBrandIconPicker();
+    }
+
+    function renderBrandPresetButtons() {
+      const listEl = document.getElementById('brandPresetsList');
+      if (!listEl) return;
+      const curTitle = (document.getElementById('brandTitleInput')?.value || '').trim();
+      listEl.innerHTML = BRAND_PRESETS.map((preset, idx) => {
+        const isCurrent = curTitle === preset.title;
+        return `
+          <button
+            type="button"
+            onclick="applyBrandPreset(${idx})"
+            class="w-full text-left p-2.5 rounded-2xl transition flex items-center justify-between gap-2.5 ${isCurrent ? 'glass-pill-active border border-indigo-400/60 dark:border-indigo-400/50' : 'glass-subcard hover:bg-white/80 dark:hover:bg-white/10'}"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-[10px] shadow-sm overflow-hidden shrink-0">
+                ${getAppIconSvg(preset.iconId, 'preset_' + idx)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(preset.title)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/12 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300">${escapeHtml(preset.badge)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(preset.subtitle)}</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold shrink-0 ${isCurrent ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-400'}">${isCurrent ? '当前' : '选用'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openBrandEditModal() {
+      modalSelectedIconId = APP_ICON_GALLERY.some(ic => ic.id === workspace.brandIconId)
+        ? workspace.brandIconId
+        : DEFAULT_BRANDING.brandIconId;
+      document.getElementById('brandTitleInput').value = workspace.brandTitle || DEFAULT_BRANDING.brandTitle;
+      document.getElementById('brandBadgeInput').value = workspace.brandBadge !== undefined ? workspace.brandBadge : DEFAULT_BRANDING.brandBadge;
+      document.getElementById('brandSubtitleInput').value = workspace.brandSubtitle || DEFAULT_BRANDING.brandSubtitle;
+      renderBrandIconPicker();
+      renderBrandPresetButtons();
+      const modal = document.getElementById('brandEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      safeIcons();
+    }
+
+    function closeBrandEditModal() {
+      const modal = document.getElementById('brandEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyBrandPreset(idx) {
+      const preset = BRAND_PRESETS[idx];
+      if (!preset) return;
+      document.getElementById('brandTitleInput').value = preset.title;
+      document.getElementById('brandBadgeInput').value = preset.badge;
+      document.getElementById('brandSubtitleInput').value = preset.subtitle;
+      if (preset.iconId) modalSelectedIconId = preset.iconId;
+      renderBrandIconPicker();
+      renderBrandPresetButtons();
+    }
+
+    function saveBrandCustomization() {
+      const nextTitle = (document.getElementById('brandTitleInput').value || '').trim() || DEFAULT_BRANDING.brandTitle;
+      const nextBadge = (document.getElementById('brandBadgeInput').value || '').trim();
+      const nextSub = (document.getElementById('brandSubtitleInput').value || '').trim() || DEFAULT_BRANDING.brandSubtitle;
+
+      workspace.brandVersion = CURRENT_BRAND_VERSION;
+      workspace.brandTitle = nextTitle;
+      workspace.brandBadge = nextBadge;
+      workspace.brandSubtitle = nextSub;
+      workspace.brandIconId = modalSelectedIconId;
+
+      saveState();
+      renderBrandingHeader();
+      closeBrandEditModal();
+      showToast(`已更新图标与账本名称「${nextTitle}」`);
+    }
+
+    function renderMonthControlsAndBanner() {
+      const sel = document.getElementById('monthSelectDropdown');
+      const months = new Set([...Object.keys(workspace.ledgers), workspace.currentMonth, getCurrentMonthKey()]);
+      const [cy, cm] = workspace.currentMonth.split('-').map(Number);
+      for (let i = -3; i <= 3; i++) {
+        const d = new Date(cy, cm - 1 + i, 1);
+        months.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+      sel.innerHTML = Array.from(months).sort().reverse().map(mk => {
+        const has = workspace.ledgers[mk] && !isLedgerEmpty(workspace.ledgers[mk]);
+        return `<option value="${mk}" ${mk === workspace.currentMonth ? 'selected' : ''}>${mk}${has ? ' ●' : ''}</option>`;
+      }).join('');
+
+      const banner = document.getElementById('newMonthInitBanner');
+      if (isLedgerEmpty(state)) {
+        banner.classList.remove('hidden');
+        document.getElementById('bannerMonthLabel').textContent = formatMonthLabel(workspace.currentMonth);
+        const nearest = getNonEmptyLedgerMonths(workspace.currentMonth);
+        const btn = document.getElementById('btnQuickCopyPrev');
+        if (nearest.length > 0) {
+          btn.classList.remove('hidden');
+          document.getElementById('btnQuickCopyPrevText').textContent = `一键沿用 ${nearest[0]} 常规模板`;
+        } else {
+          btn.classList.add('hidden');
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // Helper for dual/single KPI cards
+    function renderDualOrSingleKpi(elId, m, activePred, dualRowFn, singleFn, emptyTitle, emptySub, emptyCls = 'text-slate-400') {
+      const active = CURRENCIES.filter(c => isCurrencyVisible(c) && activePred(m[c]));
+      const el = document.getElementById(elId);
+      if (active.length === 2) {
+        el.innerHTML = `<div class="space-y-2">${active.map(c => dualRowFn(m[c], CURR_META[c])).join('')}</div>`;
+      } else if (active.length === 1) {
+        el.innerHTML = singleFn(m[active[0]], CURR_META[active[0]]);
+      } else {
+        el.innerHTML = `<div class="py-2 ${emptyCls}"><div class="text-base font-bold">${emptyTitle}</div><p class="text-[11px] mt-0.5">${emptySub}</p></div>`;
+      }
+    }
+
+    function renderTopKpiCards(m) {
+      // 1. Income
+      renderDualOrSingleKpi('kpiIncomeBody', m, p => p.hasIncomeRecords,
+        (p, meta) => `<div class="p-2 rounded-2xl glass-subcard flex items-center justify-between gap-1">
+          <div><span class="text-[10px] font-bold ${meta.text}">${meta.flag} ${p.currency} ${meta.cn}</span><div class="text-sm font-bold tabular-nums text-slate-900 dark:text-white">${formatMoney(p.totalIncome, p.currency)}</div></div>
+          <span class="text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-full ${meta.badge}">100% · ${p.incomeCount}项</span>
+        </div>`,
+        (p, meta) => `<div>
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xl font-bold tabular-nums text-slate-900 dark:text-white">${formatMoney(p.totalIncome, p.currency)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badge}">${p.currency}</span></div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-between text-[11px]"><span class="text-slate-500 dark:text-slate-400">${meta.cn}总收入</span><span class="font-semibold tabular-nums px-2 py-0.5 rounded-full ${meta.badge}">100% · ${p.incomeCount}项</span></div>
+        </div>`,
+        '暂无收入', '请添加 SGD 或 MYR 收入'
+      );
+
+      // 2. Fixed
+      renderDualOrSingleKpi('kpiFixedBody', m, p => p.hasFixedRecords,
+        (p, meta) => `<div class="p-2 rounded-2xl glass-subcard flex items-center justify-between gap-1">
+          <div><span class="text-[10px] font-bold text-slate-600 dark:text-slate-300">${meta.flag} ${p.currency} (已扣 ${p.paidCount}/${p.fixedCount})</span><div class="text-sm font-bold tabular-nums text-rose-600 dark:text-rose-400">${formatMoney(p.totalFixed, p.currency)}</div></div>
+          <span class="text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300">${p.totalIncome > 0 ? p.fixedPctOfIncome.toFixed(1) + '%' : '无收入'}</span>
+        </div>`,
+        (p) => `<div>
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xl font-bold tabular-nums text-rose-600 dark:text-rose-400">${formatMoney(p.totalFixed, p.currency)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300">${p.currency}</span></div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-between text-[11px]"><span class="text-slate-500 dark:text-slate-400 tabular-nums">已扣 ${p.paidCount}/${p.fixedCount} 项</span><span class="font-semibold tabular-nums px-2 py-0.5 rounded-full bg-rose-500/12 dark:bg-rose-400/15 text-rose-600 dark:text-rose-300">${p.totalIncome > 0 ? '占收入 ' + p.fixedPctOfIncome.toFixed(1) + '%' : '无同币种收入'}</span></div>
+        </div>`,
+        '暂无固定支出', '当前视角无固定支出'
+      );
+
+      // 3. Large
+      renderDualOrSingleKpi('kpiLargeBody', m, p => p.hasLargeRecords,
+        (p, meta) => `<div class="p-2 rounded-2xl glass-subcard">
+          <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-bold text-slate-600 dark:text-slate-300">${meta.flag} ${p.currency} 扣本月</span><span class="text-xs font-bold tabular-nums text-amber-600 dark:text-amber-400">${formatMoney(p.totalLargeDeducted, p.currency)}</span></div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5 flex items-center justify-between"><span>动用存款 ${p.largeReserveCount}笔</span><span>${formatMoney(p.totalLargeReserve, p.currency)}</span></div>
+        </div>`,
+        (p) => `<div>
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">${formatMoney(p.totalLargeDeducted, p.currency)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/14 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300">扣本月</span></div>
+          <div class="mt-3 pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-between text-[11px] tabular-nums"><span class="text-slate-500 dark:text-slate-400">动用存款 ${p.largeReserveCount}笔</span><span class="font-semibold text-slate-700 dark:text-slate-300">${formatMoney(p.totalLargeReserve, p.currency)}</span></div>
+        </div>`,
+        '暂无大笔记账', '可记录非固定大额消费'
+      );
+
+      // 4. Allocations
+      renderDualOrSingleKpi('kpiAllocBody', m, p => p.hasAllocRecords,
+        (p, meta) => `<div class="p-2 rounded-2xl bg-white/14 border border-white/20 backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-semibold text-indigo-100">${meta.flag} ${p.currency} (已投 ${p.executedAllocCount}/${p.allocCount})</span><span class="text-xs font-bold tabular-nums text-white">${formatMoney(p.totalAlloc, p.currency)}</span></div>
+          <div class="text-[10px] text-indigo-100/90 tabular-nums mt-0.5 flex items-center justify-between"><span>可支配 ${p.disposablePositive > 0 ? p.allocPctOfDisposable.toFixed(1) + '%' : '--'}</span><span>占收入 ${p.totalIncome > 0 ? p.allocPctOfIncome.toFixed(1) + '%' : '--'}</span></div>
+        </div>`,
+        (p) => `<div>
+          <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xl font-bold tabular-nums text-white">${formatMoney(p.totalAlloc, p.currency)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">${p.currency}</span></div>
+          <div class="mt-3 pt-2 border-t border-white/20 flex items-center justify-between text-[11px] tabular-nums"><span class="text-indigo-100">已投 ${p.executedAllocCount}/${p.allocCount} · 可支配 ${p.disposablePositive > 0 ? p.allocPctOfDisposable.toFixed(1) + '%' : '--'}</span><span class="font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">收入 ${p.totalIncome > 0 ? p.allocPctOfIncome.toFixed(1) + '%' : '--'}</span></div>
+        </div>`,
+        '暂无定投标的', '在下方添加固定金额定投', 'text-indigo-100/80'
+      );
+
+      // 5. Remaining
+      const anyOver = CURRENCIES.some(c => isCurrencyVisible(c) && m[c].isActivePool && m[c].remaining < -0.01);
+      document.getElementById('kpiRemainingCard').className = anyOver
+        ? 'liquid-glass-warn rounded-[24px] p-4 sm:p-5 flex flex-col justify-between transition-all sm:col-span-2 lg:col-span-1'
+        : 'liquid-glass rounded-[24px] p-4 sm:p-5 flex flex-col justify-between transition-all sm:col-span-2 lg:col-span-1';
+      const remTitle = document.getElementById('kpiRemainingTitle');
+      remTitle.textContent = anyOver ? '剩余自由结余 (超支预警)' : '剩余自由结余';
+      remTitle.className = anyOver ? 'text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300' : 'text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+      document.getElementById('kpiRemainingIcon').className = anyOver
+        ? 'w-8 h-8 rounded-2xl bg-orange-500/20 text-orange-600 dark:text-orange-300 flex items-center justify-center'
+        : 'w-8 h-8 rounded-2xl bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center';
+
+      const remTag = p => p.remaining < -0.01 ? (p.totalIncome > 0 ? `超支 ${Math.abs(p.remainingPctOfIncome).toFixed(1)}%` : '净超支差额') : (p.totalIncome > 0 ? `占收入 ${p.remainingPctOfIncome.toFixed(1)}%` : '收支平衡');
+
+      renderDualOrSingleKpi('kpiRemainingBody', m, p => p.isActivePool,
+        (p, meta) => {
+          const ov = p.remaining < -0.01;
+          return `<div class="p-2 rounded-2xl ${ov ? 'bg-orange-500/12 border border-orange-400/40' : 'glass-subcard'} flex items-center justify-between gap-1">
+            <div><span class="text-[10px] font-bold text-slate-600 dark:text-slate-300">${meta.flag} ${p.currency}</span><div class="text-sm font-bold tabular-nums ${ov ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'}">${formatMoney(p.remaining, p.currency)}</div></div>
+            <span class="text-[10px] font-semibold tabular-nums px-2 py-0.5 rounded-full ${ov ? 'bg-orange-500/20 text-orange-800 dark:text-orange-200' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'}">${remTag(p)}</span>
+          </div>`;
+        },
+        (p) => {
+          const ov = p.remaining < -0.01;
+          const bCls = ov ? 'bg-orange-500/20 text-orange-700 dark:text-orange-300' : 'bg-emerald-500/12 dark:bg-emerald-400/15 text-emerald-600 dark:text-emerald-300';
+          return `<div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xl font-bold tabular-nums ${ov ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'}">${formatMoney(p.remaining, p.currency)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${bCls}">${p.currency}</span></div>
+            <div class="mt-3 pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-between text-[11px]"><span class="text-slate-500 dark:text-slate-400">${ov ? '需补足差额' : '自由可支配'}</span><span class="font-semibold tabular-nums px-2 py-0.5 rounded-full ${bCls}">${remTag(p)}</span></div>
+          </div>`;
+        },
+        '暂无记录', '录入数据后自动计算'
+      );
+    }
+
+    function currencySelectHtml(currVal, onChangeExpr) {
+      return `<select onchange="${onChangeExpr}" class="glass-input text-xs font-bold text-slate-700 dark:text-slate-200 px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer">
+        <option value="SGD" ${currVal === 'SGD' ? 'selected' : ''}>🇸🇬 SGD</option>
+        <option value="MYR" ${currVal === 'MYR' ? 'selected' : ''}>🇲🇾 MYR</option>
+      </select>`;
+    }
+
+    // Table 1: Income
+    function renderIncomeTable(m) {
+      const tbody = document.getElementById('incomeTableBody');
+      const list = m.enrichedIncomes.filter(i => isCurrencyVisible(i.currency));
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">当前视角下暂无收入记录，点击右上角「+ 新增收入」添加</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(item => {
+        const meta = CURR_META[item.currency];
+        return `<tr class="group hover:bg-white/45 dark:hover:bg-white/[0.04] transition">
+          <td class="py-3 pr-3 align-middle">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${item.color}"></span>
+              <input type="text" value="${escapeHtml(item.name)}" placeholder="输入收入名称" oninput="updateIncome('${item.id}','name',this.value)" class="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 border-b border-transparent focus:border-indigo-500 focus:outline-none py-1" />
+            </div>
+          </td>
+          <td class="py-3 px-2 align-middle">${currencySelectHtml(item.currency, `updateIncome('${item.id}','currency',this.value,true)`)}</td>
+          <td class="py-3 px-2 align-middle">
+            <div class="flex items-center glass-input focus-within:border-indigo-500 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-400 mr-1 select-none">${meta.sym}</span>
+              <input type="number" step="100" min="0" value="${item.amount}" oninput="updateIncome('${item.id}','amount',this.value)" class="w-full text-right text-xs font-bold tabular-nums text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none" />
+            </div>
+          </td>
+          <td class="py-3 pl-2 pr-1 align-middle text-right tabular-nums">
+            <div id="inc_pct_${item.id}" class="text-xs font-bold text-slate-800 dark:text-slate-100">${item.pctOfSameIncome.toFixed(1)}% <span class="text-[10px] font-normal text-slate-400">占${meta.cn}</span></div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden mt-1"><div id="inc_bar_${item.id}" class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, item.pctOfSameIncome)}%;background-color:${item.color}"></div></div>
+          </td>
+          <td class="py-3 pl-1 align-middle text-right">
+            <button onclick="removeIncome('${item.id}')" title="删除" class="p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderIncomeFooter(m) {
+      const cards = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].hasIncomeRecords).map(c => {
+        const p = m[c], meta = CURR_META[c];
+        return `<div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl glass-subcard">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${meta.flag} ${meta.cn}总收入 (${p.incomeCount} 项)</span>
+          <span class="text-sm font-bold tabular-nums ${meta.text}">${formatMoney(p.totalIncome, c)}</span>
+        </div>`;
+      });
+      document.getElementById('incomeFooterSummary').innerHTML = cards.length
+        ? `<div class="grid grid-cols-1 ${cards.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">${cards.join('')}</div>`
+        : `<div class="text-xs text-slate-400 text-center py-1">当前视角下暂无收入汇总</div>`;
+    }
+
+    // Table 2: Fixed Expenses
+    function renderFixedExpenseTable(m) {
+      const tbody = document.getElementById('fixedExpenseTableBody');
+      let list = m.enrichedFixed.filter(f => isCurrencyVisible(f.currency));
+      if (workspace.fixedSortMode === 'UNPAID') list = [...list].sort((a, b) => Number(a.paid) - Number(b.paid) || b.amt - a.amt);
+      else if (workspace.fixedSortMode === 'AMOUNT_DESC') list = [...list].sort((a, b) => b.amt - a.amt);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">当前视角下暂无固定支出项，点击右上角「+ 新增固定支出」添加</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(item => {
+        const meta = CURR_META[item.currency];
+        const opts = FIXED_CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('');
+        return `<tr class="group hover:bg-white/45 dark:hover:bg-white/[0.04] transition ${item.paid ? 'opacity-75' : ''}">
+          <td class="py-3 pr-2 align-middle text-center"><input type="checkbox" ${item.paid ? 'checked' : ''} onchange="updateFixed('${item.id}','paid',this.checked,true)" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 cursor-pointer" /></td>
+          <td class="py-3 pr-2 align-middle"><input type="text" value="${escapeHtml(item.name)}" placeholder="固定支出名称" oninput="updateFixed('${item.id}','name',this.value)" class="w-full bg-transparent text-xs font-bold ${item.paid ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'} border-b border-transparent focus:border-rose-400 focus:outline-none py-1" /></td>
+          <td class="py-3 px-2 align-middle"><select onchange="updateFixed('${item.id}','category',this.value)" class="glass-input text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2 py-1.5 rounded-xl focus:outline-none cursor-pointer w-full">${opts}</select></td>
+          <td class="py-3 px-2 align-middle">${currencySelectHtml(item.currency, `updateFixed('${item.id}','currency',this.value,true)`)}</td>
+          <td class="py-3 px-2 align-middle">
+            <div class="flex items-center glass-input focus-within:border-rose-500 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-400 mr-1 select-none">${meta.sym}</span>
+              <input type="number" step="50" min="0" value="${item.amount}" oninput="updateFixed('${item.id}','amount',this.value)" onchange="if(workspace.fixedSortMode==='AMOUNT_DESC')renderAll(false)" class="w-full text-right text-xs font-bold tabular-nums text-rose-600 dark:text-rose-400 bg-transparent focus:outline-none" />
+            </div>
+          </td>
+          <td class="py-3 pl-2 pr-1 align-middle text-right tabular-nums">
+            <div id="fix_pct_inc_${item.id}" class="text-xs font-bold text-rose-600 dark:text-rose-400">${m[item.currency].totalIncome > 0 ? item.pctOfSameIncome.toFixed(1) + '%' : '--'} <span class="text-[10px] font-normal text-slate-400">${meta.cn}收入</span></div>
+            <div id="fix_pct_fix_${item.id}" class="text-[10px] text-slate-500 dark:text-slate-400">占${meta.cn}固定 ${item.pctOfSameFixed.toFixed(0)}%</div>
+          </td>
+          <td class="py-3 pl-1 align-middle text-right"><button onclick="removeFixed('${item.id}')" title="删除" class="p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderFixedFooter(m) {
+      const vis = m.enrichedFixed.filter(f => isCurrencyVisible(f.currency));
+      document.getElementById('fixedPaidBadgeTop').textContent = `已扣款 ${vis.filter(f => f.paid).length} / ${vis.length} 项`;
+      const blocks = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].hasFixedRecords).map(c => {
+        const p = m[c], meta = CURR_META[c], pct = p.totalFixed > 0 ? Math.min(100, (p.paidFixed / p.totalFixed) * 100) : 0;
+        return `<div class="p-3 rounded-2xl glass-subcard space-y-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700 dark:text-slate-200">${meta.flag} ${c} 固定支出总额</span><span class="text-sm font-bold tabular-nums text-rose-600 dark:text-rose-400">${formatMoney(p.totalFixed, c)}</span></div>
+          <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width:${pct}%"></div></div>
+          <div class="flex items-center justify-between text-[11px] tabular-nums pt-0.5"><span class="text-emerald-600 dark:text-emerald-400 font-medium">已扣 (${pct.toFixed(0)}%): ${formatMoney(p.paidFixed, c)}</span><span class="text-amber-600 dark:text-amber-400 font-medium">待扣: ${formatMoney(p.unpaidFixed, c)}</span></div>
+        </div>`;
+      });
+      document.getElementById('fixedFooterSummary').innerHTML = blocks.length
+        ? `<div class="grid grid-cols-1 ${blocks.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">${blocks.join('')}</div>`
+        : `<div class="text-xs text-slate-400 text-center py-1">当前视角下暂无固定支出汇总</div>`;
+    }
+
+    // Table 3: Large Expenses & Custom Categories
+    function renderLargeCategoryFilterBar(m) {
+      const bar = document.getElementById('largeCategoryFilterBar');
+      const vis = m.enrichedLarge.filter(l => isCurrencyVisible(l.currency));
+      const cats = workspace.bigExpenseCategories || [];
+      if (workspace.largeCategoryFilter !== '全部' && !cats.some(c => c.name === workspace.largeCategoryFilter)) workspace.largeCategoryFilter = '全部';
+
+      const isAll = workspace.largeCategoryFilter === '全部';
+      let html = `<button type="button" onclick="setLargeCategoryFilter('全部')" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition flex items-center gap-1 ${isAll ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/25' : 'glass-btn text-slate-600 dark:text-slate-300 hover:bg-white/90'}"><span>全部</span><span class="text-[10px] opacity-90 tabular-nums">(${vis.length})</span></button>`;
+
+      cats.forEach((cat, idx) => {
+        const cnt = vis.filter(l => l.category === cat.name).length;
+        const cfg = CUSTOM_TAG_COLORS.find(tc => tc.key === cat.color) || CUSTOM_TAG_COLORS[0];
+        const act = workspace.largeCategoryFilter === cat.name;
+
+        if (catUiState.isManaging && catUiState.renamingTarget === cat.name) {
+          html += `<div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full glass-input border-2 border-amber-500">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cfg.hex}"></span>
+            <input id="renameCatInput" type="text" value="${escapeHtml(catUiState.renameDraft)}" oninput="catUiState.renameDraft=this.value" onkeydown="handleRenameCategoryKey(event,${idx})" class="w-20 bg-transparent text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none" />
+            <button type="button" onclick="confirmRenameBigCategory(${idx})" class="p-0.5 rounded-full text-emerald-600"><i data-lucide="check" class="w-3 h-3"></i></button>
+            <button type="button" onclick="cancelRenameBigCategory()" class="p-0.5 rounded-full text-slate-400"><i data-lucide="x" class="w-3 h-3"></i></button>
+          </div>`;
+        } else if (catUiState.isManaging) {
+          html += `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-dashed border-amber-400/90 dark:border-amber-500/70 glass-subcard text-slate-700 dark:text-slate-200">
+            <button type="button" onclick="cycleBigCategoryColor(${idx})" title="点击切换圆点颜色" class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white dark:ring-slate-900 hover:scale-125 transition" style="background-color:${cfg.hex}"></button>
+            <button type="button" onclick="startRenameBigCategory(${idx})" class="hover:text-amber-600 underline decoration-dotted underline-offset-2 flex items-center gap-0.5"><span>${escapeHtml(cat.name)}</span>${cnt > 0 ? `<span class="text-[10px] opacity-75">(${cnt})</span>` : ''}</button>
+            <button type="button" onclick="deleteBigCategory(${idx})" class="ml-0.5 w-4 h-4 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-white hover:bg-rose-500 transition">×</button>
+          </div>`;
+        } else {
+          html += `<button type="button" onclick="setLargeCategoryFilter('${escapeJsStr(cat.name)}')" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${act ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/25' : 'glass-btn text-slate-600 dark:text-slate-300 hover:bg-white/90'}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${act ? '#fff' : cfg.hex}"></span><span>${escapeHtml(cat.name)}</span>${cnt > 0 ? `<span class="text-[10px] opacity-85 tabular-nums">(${cnt})</span>` : ''}
+          </button>`;
+        }
+      });
+
+      if (catUiState.isAddingNew) {
+        const dots = CUSTOM_TAG_COLORS.map(tc => `<button type="button" onclick="selectNewBigCategoryColor('${tc.key}')" class="w-3.5 h-3.5 rounded-full transition ${catUiState.newCatColor === tc.key ? 'ring-2 ring-offset-1 ring-amber-500 scale-110' : 'opacity-65 hover:opacity-100'}" style="background-color:${tc.hex}"></button>`).join('');
+        html += `<div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full glass-input border-amber-400">
+          <input id="newBigCatInput" type="text" value="${escapeHtml(catUiState.newCatDraft)}" oninput="catUiState.newCatDraft=this.value" onkeydown="handleNewCategoryKey(event)" placeholder="新分类名，回车创建..." class="w-32 bg-transparent text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none" />
+          <div class="flex items-center gap-1 px-1 border-l border-slate-200 dark:border-slate-700">${dots}</div>
+          <button type="button" onclick="confirmAddBigCategory()" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white">确认</button>
+          <button type="button" onclick="cancelAddBigCategory()" class="px-1.5 py-0.5 rounded-full text-[11px] text-slate-400 hover:text-slate-600">取消</button>
+        </div>`;
+      } else {
+        html += `<button type="button" onclick="openAddBigCategory()" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border border-dashed border-amber-400/90 dark:border-amber-600 text-amber-600 dark:text-amber-300 bg-amber-500/8 hover:bg-amber-500/15 transition flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i><span>新增分类</span></button>`;
+      }
+
+      html += `<button type="button" onclick="toggleManageBigCategories()" class="ml-auto px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition flex items-center gap-1 ${catUiState.isManaging ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900 shadow-sm' : 'glass-btn text-slate-500 dark:text-slate-300'}"><i data-lucide="${catUiState.isManaging ? 'check' : 'sliders-horizontal'}" class="w-3 h-3"></i><span>${catUiState.isManaging ? '完成管理' : '管理分类'}</span></button>`;
+      if (catUiState.isManaging) html += `<div class="w-full text-[11px] text-amber-600 dark:text-amber-400 pt-1">✨ 点击<strong>圆点</strong>换色，点击<strong>名称</strong>改名（同步全部月份），点击 <strong>×</strong> 删除分类。</div>`;
+      bar.innerHTML = html;
+    }
+
+    function renderLargeExpenseTable(m) {
+      const tbody = document.getElementById('largeExpenseTableBody');
+      const list = m.enrichedLarge.filter(l => isCurrencyVisible(l.currency) && (workspace.largeCategoryFilter === '全部' || l.category === workspace.largeCategoryFilter));
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">当前筛选下暂无大笔支出记账，点击右上角「+ 记一笔大额支出」添加</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(item => {
+        const meta = CURR_META[item.currency], cfg = getCategoryColorConfig(item.category);
+        return `<tr class="group hover:bg-white/45 dark:hover:bg-white/[0.04] transition">
+          <td class="py-3 pr-2 align-middle"><input type="date" value="${escapeHtml(item.date)}" onchange="updateLargeExpense('${item.id}','date',this.value)" class="glass-input text-[11px] font-medium tabular-nums text-slate-700 dark:text-slate-200 px-2 py-1.5 rounded-xl focus:outline-none w-full" /></td>
+          <td class="py-3 pr-2 align-middle">
+            <input type="text" value="${escapeHtml(item.name)}" placeholder="输入消费项目或备注" oninput="updateLargeExpense('${item.id}','name',this.value)" class="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 border-b border-transparent focus:border-amber-500 focus:outline-none py-0.5" />
+            ${!item.deductFromCurrent ? `<span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full glass-well text-slate-500 dark:text-slate-400 mt-0.5">动用存款·不扣本月收入</span>` : ''}
+          </td>
+          <td class="py-3 px-2 align-middle">
+            <button type="button" data-cat-trigger="${item.id}" onclick="openFloatingCategoryPortal(event,'${item.id}')" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-full border backdrop-blur-sm focus:outline-none cursor-pointer w-full flex items-center justify-between gap-1.5 transition ${cfg.badge}">
+              <span class="flex items-center gap-1.5 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cfg.hex}"></span><span class="truncate">${escapeHtml(item.category)}</span></span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-70 shrink-0"></i>
+            </button>
+          </td>
+          <td class="py-3 px-2 align-middle">${currencySelectHtml(item.currency, `updateLargeExpense('${item.id}','currency',this.value,true)`)}</td>
+          <td class="py-3 px-2 align-middle">
+            <div class="flex items-center glass-input focus-within:border-amber-500 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-400 mr-1 select-none">${meta.sym}</span>
+              <input type="number" step="50" min="0" value="${item.amount}" oninput="updateLargeExpense('${item.id}','amount',this.value)" class="w-full text-right text-xs font-bold tabular-nums text-amber-600 dark:text-amber-400 bg-transparent focus:outline-none" />
+            </div>
+          </td>
+          <td class="py-3 px-1 align-middle text-center">
+            <label class="inline-flex items-center justify-center cursor-pointer select-none">
+              <input type="checkbox" ${item.deductFromCurrent ? 'checked' : ''} onchange="updateLargeExpense('${item.id}','deductFromCurrent',this.checked,true)" class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-300/80 dark:bg-white/15 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:shadow after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-amber-500"></div>
+            </label>
+          </td>
+          <td class="py-3 pl-1 align-middle text-right"><button onclick="removeLargeExpense('${item.id}')" title="删除" class="p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderLargeFooter(m) {
+      const blocks = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].hasLargeRecords).map(c => {
+        const p = m[c], meta = CURR_META[c];
+        return `<div class="p-3 rounded-2xl glass-subcard space-y-1.5">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700 dark:text-slate-200">${meta.flag} ${c} 大笔支出汇总 (${p.largeCount} 笔)</span><span class="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">总记账 ${formatMoney(p.totalLargeRecorded, c)}</span></div>
+          <div class="flex items-center justify-between text-[11px] tabular-nums pt-1.5 border-t border-slate-200/50 dark:border-white/10"><span class="text-amber-700 dark:text-amber-300 font-semibold">扣减本月: ${formatMoney(p.totalLargeDeducted, c)}</span><span class="text-slate-600 dark:text-slate-400 font-medium">动用存款: ${formatMoney(p.totalLargeReserve, c)}</span></div>
+        </div>`;
+      });
+      document.getElementById('largeFooterSummary').innerHTML = blocks.length
+        ? `<div class="grid grid-cols-1 ${blocks.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">${blocks.join('')}</div>`
+        : `<div class="text-xs text-slate-400 text-center py-1">当前视角下暂无大额记账汇总</div>`;
+    }
+
+    // Table 4: DCA Allocations
+    function renderAllocationTable(m) {
+      const tbody = document.getElementById('allocationTableBody');
+      const list = m.enrichedAllocations.filter(a => isCurrencyVisible(a.currency));
+      document.getElementById('allocExecBadgeTop').textContent = `已执行 ${list.filter(a => a.executed).length} / ${list.length} 项`;
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">当前视角下暂无定投标的物，点击右上角「+ 新增定投标的」添加</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(b => {
+        const meta = CURR_META[b.currency], pool = m[b.currency];
+        const opts = ASSET_CLASSES.map(ac => `<option value="${ac}" ${b.assetClass === ac ? 'selected' : ''}>${ac}</option>`).join('');
+        return `<tr class="group hover:bg-white/45 dark:hover:bg-white/[0.04] transition">
+          <td class="py-3 pr-2 align-middle text-center"><input type="checkbox" ${b.executed ? 'checked' : ''} onchange="updateAllocation('${b.id}','executed',this.checked,true)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" /></td>
+          <td class="py-3 pr-2 align-middle">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${b.color}"></span>
+              <input type="text" value="${escapeHtml(b.name)}" placeholder="如 CSPX / QQQ / SSB / ASB" oninput="updateAllocation('${b.id}','name',this.value)" class="w-full bg-transparent text-xs font-bold ${b.executed ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-100'} border-b border-transparent focus:border-indigo-500 focus:outline-none py-1" />
+            </div>
+          </td>
+          <td class="py-3 px-2 align-middle"><select onchange="updateAllocation('${b.id}','assetClass',this.value,true)" class="glass-input text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2 py-1.5 rounded-xl focus:outline-none cursor-pointer w-full">${opts}</select></td>
+          <td class="py-3 px-2 align-middle">${currencySelectHtml(b.currency, `updateAllocation('${b.id}','currency',this.value,true)`)}</td>
+          <td class="py-3 px-2 align-middle">
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center glass-input focus-within:border-indigo-500 rounded-xl px-2.5 py-1.5 flex-1 min-w-[96px]">
+                <span class="text-[11px] font-bold text-slate-400 mr-1 select-none">${meta.sym}</span>
+                <input type="number" step="50" min="0" value="${b.amount}" oninput="updateAllocation('${b.id}','amount',this.value)" class="w-full text-right text-xs font-bold tabular-nums text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none" />
+              </div>
+              <button type="button" onclick="fillRemainingToBucket('${b.id}')" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap glass-btn text-indigo-600 dark:text-indigo-300 hover:bg-white/90 transition">填入余额</button>
+            </div>
+          </td>
+          <td class="py-3 pl-2 pr-1 align-middle text-right tabular-nums">
+            <div id="alloc_pct_port_${b.id}" class="text-xs font-bold text-slate-800 dark:text-slate-100">组合 ${b.pctOfSamePortfolio.toFixed(1)}%</div>
+            <div id="alloc_pct_sub_${b.id}" class="text-[10px] text-slate-500 dark:text-slate-400">可支配 ${pool.disposablePositive > 0 ? b.pctOfSameDisposable.toFixed(1) + '%' : '--'} · 收入 ${pool.totalIncome > 0 ? b.pctOfSameIncome.toFixed(1) + '%' : '--'}</div>
+            <div class="w-full h-1 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden mt-1"><div id="alloc_bar_${b.id}" class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, b.pctOfSamePortfolio)}%;background-color:${b.color}"></div></div>
+          </td>
+          <td class="py-3 pl-1 align-middle text-right"><button onclick="removeAllocation('${b.id}')" title="删除" class="p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderAllocationFooter(m) {
+      const sections = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].isActivePool).map(c => {
+        const p = m[c], meta = CURR_META[c], isOver = p.remaining < -0.01, canDist = p.remaining > 0.01 && p.allocCount > 0;
+        const allocTag = p.totalAlloc > 0 ? (p.disposablePositive > 0 ? `占可支配 ${p.allocPctOfDisposable.toFixed(1)}%` : (p.totalIncome > 0 ? `占收入 ${p.allocPctOfIncome.toFixed(1)}%` : `${p.allocCount} 个标的`)) : '0.0%';
+        const thirdTag = isOver ? (p.disposablePositive > 0 ? `超可支配 ${((Math.abs(p.remaining) / p.disposablePositive) * 100).toFixed(1)}%` : `净超支 ${formatMoney(Math.abs(p.remaining), c)}`) : (p.disposablePositive > 0 ? `余 ${Math.max(0, p.remainingPctOfDisposable).toFixed(1)}%` : '已平衡');
+
+        return `<div class="p-3.5 rounded-2xl glass-subcard space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${meta.flag} ${c} ${meta.cn}定投分配进度</span>
+              <span class="text-[10px] font-semibold tabular-nums px-2.5 py-0.5 rounded-full glass-btn text-slate-500 dark:text-slate-300">已执行 ${formatMoney(p.executedAlloc, c)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${canDist ? `<button type="button" onclick="distributeRemainingByWeight('${c}')" class="px-3 py-1 rounded-full text-[11px] font-bold liquid-glass-accent text-white hover:opacity-95 transition flex items-center gap-1"><i data-lucide="wand-2" class="w-3 h-3"></i><span>按权重分配结余</span></button>` : ''}
+              <span class="text-[11px] font-semibold tabular-nums ${meta.text}">${p.totalIncome > 0 ? `${meta.cn}定投率：${p.allocPctOfIncome.toFixed(1)}%` : `未录${meta.cn}收入`}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="p-2.5 rounded-2xl glass-input">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">可支配余额</div>
+              <div class="text-sm font-bold tabular-nums ${p.disposable < -0.01 ? 'text-orange-600 dark:text-orange-400' : 'text-slate-900 dark:text-white'} mt-0.5">${formatMoney(p.disposable, c)}</div>
+            </div>
+            <div class="p-2.5 rounded-2xl glass-input">
+              <div class="flex items-center justify-between gap-1"><span class="text-[11px] text-slate-500 dark:text-slate-400">计划定投总额</span><span class="text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-300">${allocTag}</span></div>
+              <div class="text-sm font-bold tabular-nums text-indigo-600 dark:text-indigo-400 mt-0.5">${formatMoney(p.totalAlloc, c)}</div>
+            </div>
+            <div class="p-2.5 rounded-2xl ${isOver ? 'bg-orange-500/12 border border-orange-400/50' : 'glass-input'}">
+              <div class="flex items-center justify-between gap-1"><span class="text-[11px] ${isOver ? 'font-bold text-orange-700 dark:text-orange-300' : 'text-slate-500 dark:text-slate-400'}">${isOver ? '超支差额预警' : '剩余自由结余'}</span><span class="text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-full ${isOver ? 'bg-orange-500/20 text-orange-800 dark:text-orange-200' : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300'}">${thirdTag}</span></div>
+              <div class="text-sm font-bold tabular-nums ${isOver ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'} mt-0.5">${formatMoney(p.remaining, c)}</div>
+            </div>
+          </div>
+        </div>`;
+      });
+      document.getElementById('allocationSummaryFooter').innerHTML = sections.length ? sections.join('') : `<div class="text-xs text-slate-400 text-center py-2">暂无定投分配进度数据</div>`;
+    }
+
+    // In-place update while typing to preserve input focus
+    function updateCalculatedLabelsInPlace(m) {
+      m.enrichedIncomes.forEach(item => {
+        const cn = CURR_META[item.currency].cn;
+        const pEl = document.getElementById(`inc_pct_${item.id}`), bEl = document.getElementById(`inc_bar_${item.id}`);
+        if (pEl) pEl.innerHTML = `${item.pctOfSameIncome.toFixed(1)}% <span class="text-[10px] font-normal text-slate-400">占${cn}</span>`;
+        if (bEl) bEl.style.width = `${Math.min(100, item.pctOfSameIncome)}%`;
+      });
+      m.enrichedFixed.forEach(item => {
+        const cn = CURR_META[item.currency].cn, pool = m[item.currency];
+        const iEl = document.getElementById(`fix_pct_inc_${item.id}`), fEl = document.getElementById(`fix_pct_fix_${item.id}`);
+        if (iEl) iEl.innerHTML = `${pool.totalIncome > 0 ? item.pctOfSameIncome.toFixed(1) + '%' : '--'} <span class="text-[10px] font-normal text-slate-400">${cn}收入</span>`;
+        if (fEl) fEl.textContent = `占${cn}固定 ${item.pctOfSameFixed.toFixed(0)}%`;
+      });
+      m.enrichedAllocations.forEach(b => {
+        const pool = m[b.currency];
+        const pEl = document.getElementById(`alloc_pct_port_${b.id}`), sEl = document.getElementById(`alloc_pct_sub_${b.id}`), bEl = document.getElementById(`alloc_bar_${b.id}`);
+        if (pEl) pEl.textContent = `组合 ${b.pctOfSamePortfolio.toFixed(1)}%`;
+        if (sEl) sEl.textContent = `可支配 ${pool.disposablePositive > 0 ? b.pctOfSameDisposable.toFixed(1) + '%' : '--'} · 收入 ${pool.totalIncome > 0 ? b.pctOfSameIncome.toFixed(1) + '%' : '--'}`;
+        if (bEl) bEl.style.width = `${Math.min(100, b.pctOfSamePortfolio)}%`;
+      });
+    }
+
+    // Right Sidebar Visual Widgets
+    function renderPoolHealthOverview(m) {
+      const blocks = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].isActivePool).map(c => {
+        const p = m[c], meta = CURR_META[c], isOver = p.remaining < -0.01;
+        const base = Math.max(p.totalIncome, p.totalFixed + p.totalLargeDeducted + p.totalAlloc, 1);
+        const fW = Math.min(100, (p.totalFixed / base) * 100);
+        const lW = Math.min(100 - fW, (p.totalLargeDeducted / base) * 100);
+        const aW = Math.min(100 - fW - lW, (p.totalAlloc / base) * 100);
+        const rW = p.remaining > 0 ? Math.max(0, 100 - fW - lW - aW) : 0;
+
+        const badges = [];
+        if (isOver) badges.push({ t: '⚠️ 预算超支预警', cls: 'bg-orange-500/15 text-orange-700 dark:text-orange-300' });
+        else if (p.totalIncome > 0) {
+          if (p.allocPctOfIncome >= 30) badges.push({ t: `🌟 高定投率 ${p.allocPctOfIncome.toFixed(0)}%`, cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' });
+          else if (p.allocPctOfIncome >= 15) badges.push({ t: `✅ 定投稳健 ${p.allocPctOfIncome.toFixed(0)}%`, cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' });
+          if (p.fixedPctOfIncome > 60) badges.push({ t: `⚡ 固定开销偏高 ${p.fixedPctOfIncome.toFixed(0)}%`, cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' });
+          else if (!badges.length) badges.push({ t: '✅ 现金流健康', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' });
+        }
+
+        return `<div class="p-3.5 rounded-2xl ${isOver ? 'bg-orange-500/10 border border-orange-400/50' : 'glass-subcard'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${meta.badge}">${meta.flag} ${c} ${meta.cn}</span>
+              ${badges.map(b => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.cls}">${b.t}</span>`).join('')}
+            </div>
+            <span class="text-xs font-bold tabular-nums ${isOver ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'}">${isOver ? '超支 ' + formatMoney(Math.abs(p.remaining), c) : '结余 ' + formatMoney(p.remaining, c)}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden flex">
+            <div class="bg-rose-500 h-full transition-all duration-300" style="width:${fW}%"></div>
+            <div class="bg-amber-500 h-full transition-all duration-300" style="width:${lW}%"></div>
+            <div class="bg-indigo-600 h-full transition-all duration-300" style="width:${aW}%"></div>
+            <div class="bg-emerald-500 h-full transition-all duration-300" style="width:${rW}%"></div>
+          </div>
+          <div class="pt-1.5 border-t border-slate-200/50 dark:border-white/10 text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
+            <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+              <span>${formatMoney(p.totalIncome, c)}</span><span class="text-slate-400">-</span>
+              <span class="text-rose-600 dark:text-rose-400">${formatMoney(p.totalFixed, c)}</span><span class="text-slate-400">-</span>
+              <span class="text-amber-600 dark:text-amber-400">${formatMoney(p.totalLargeDeducted, c)}</span><span class="text-slate-400">-</span>
+              <span class="text-indigo-600 dark:text-indigo-400">${formatMoney(p.totalAlloc, c)}</span><span class="text-slate-400">=</span>
+              <strong class="${isOver ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'}">${formatMoney(p.remaining, c)}</strong>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">总收入 - 固定支出 - 大笔支出(扣本月) - 定投投入 = 自由结余</div>
+          </div>
+        </div>`;
+      });
+      document.getElementById('poolHealthContainer').innerHTML = blocks.length ? blocks.join('') : `<div class="py-6 text-center text-xs text-slate-400">暂无现金流数据</div>`;
+    }
+
+    const centerTextPlugin = {
+      id: 'centerTextPlugin',
+      afterDraw(chart) {
+        const meta = chart.options.plugins.customCenterMeta;
+        if (!meta || !chart.chartArea) return;
+        const { ctx, chartArea } = chart;
+        const cx = (chartArea.left + chartArea.right) / 2, cy = (chartArea.top + chartArea.bottom) / 2;
+        const isDark = document.documentElement.classList.contains('dark');
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText(meta.label, cx, cy - 10);
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.fillText(meta.valueText, cx, cy + 9);
+        ctx.restore();
+      }
+    };
+
+    function updateDonutCharts(m) {
+      const vis = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].isActivePool);
+      const emptyEl = document.getElementById('donutEmptyPlaceholder'), grid = document.getElementById('donutGridWrap');
+      if (!vis.length) {
+        emptyEl.classList.remove('hidden');
+        grid.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.className = vis.length === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-4 items-center' : 'grid grid-cols-1 gap-4 items-center max-w-[260px] mx-auto w-full';
+
+      CURRENCIES.forEach(c => {
+        const show = vis.includes(c);
+        document.getElementById('donutBox' + c).classList.toggle('hidden', !show);
+        if (!show || !window.Chart) return;
+
+        const pool = m[c], isDark = document.documentElement.classList.contains('dark');
+        const labels = ['固定支出', '大笔支出(扣本月)', '定投投入'];
+        const data = [Number(pool.totalFixed.toFixed(2)), Number(pool.totalLargeDeducted.toFixed(2)), Number(pool.totalAlloc.toFixed(2))];
+        const colors = ['#f43f5e', '#f59e0b', '#4f46e5'];
+        if (pool.remaining > 0.01) { labels.push('自由结余'); data.push(Number(pool.remaining.toFixed(2))); colors.push('#10b981'); }
+        else if (data[0] === 0 && data[1] === 0 && data[2] === 0) { labels.push('暂无分配'); data.push(1); colors.push(isDark ? '#334155' : '#e2e8f0'); }
+
+        const hint = document.getElementById('donutOverHint' + c);
+        if (pool.remaining < -0.01) { hint.textContent = `⚠️ 超支差额 ${formatMoney(Math.abs(pool.remaining), c)}`; hint.classList.remove('hidden'); }
+        else hint.classList.add('hidden');
+
+        const centerMeta = { label: `${CURR_META[c].cn}总收入`, valueText: formatMoney(pool.totalIncome, c) };
+        if (donutCharts[c]) {
+          donutCharts[c].data.labels = labels;
+          donutCharts[c].data.datasets[0].data = data;
+          donutCharts[c].data.datasets[0].backgroundColor = colors;
+          donutCharts[c].data.datasets[0].borderColor = isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)';
+          donutCharts[c].options.plugins.customCenterMeta = centerMeta;
+          donutCharts[c].update('none');
+        } else {
+          const ctx = document.getElementById('donutChart' + c).getContext('2d');
+          donutCharts[c] = new Chart(ctx, {
+            type: 'doughnut',
+            plugins: [centerTextPlugin],
+            data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)', hoverOffset: 5 }] },
+            options: {
+              responsive: true, maintainAspectRatio: false, cutout: '70%',
+              plugins: {
+                legend: { display: false },
+                customCenterMeta: centerMeta,
+                tooltip: {
+                  callbacks: {
+                    label(context) {
+                      if (context.label === '暂无分配') return ' 暂无数据';
+                      const v = context.parsed || 0;
+                      const pct = pool.totalIncome > 0 ? ((v / pool.totalIncome) * 100).toFixed(1) + '%' : '--';
+                      return ` ${context.label}: ${formatMoney(v, c)} (占收入 ${pct})`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+      });
+    }
+
+    function renderDcaPortfolioWidget(m) {
+      const blocks = CURRENCIES.filter(c => isCurrencyVisible(c)).map(c => {
+        const items = m.enrichedAllocations.filter(a => a.currency === c && a.amt > 0).sort((a, b) => b.amt - a.amt);
+        if (!items.length) return '';
+        const meta = CURR_META[c];
+        return `<div class="p-3.5 rounded-2xl glass-subcard space-y-2.5">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${meta.badge}">${meta.flag} ${c} 定投组合 (${items.length} 标的)</span><span class="text-xs font-bold tabular-nums text-indigo-600 dark:text-indigo-400">${formatMoney(m[c].totalAlloc, c)}</span></div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden flex gap-0.5">${items.map(i => `<div class="h-full transition-all duration-300" style="width:${i.pctOfSamePortfolio}%;background-color:${i.color}"></div>`).join('')}</div>
+          <div class="divide-y divide-slate-200/45 dark:divide-white/10">${items.map(i => `<div class="flex items-center justify-between text-xs gap-2 py-1.5">
+            <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${i.color}"></span><span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(i.name)}</span><span class="text-[10px] px-2 py-0.5 rounded-full glass-well text-slate-500 shrink-0 hidden sm:inline">${escapeHtml(i.assetClass)}</span></div>
+            <div class="text-right tabular-nums shrink-0"><span class="font-bold text-slate-900 dark:text-white">${formatMoney(i.amt, c)}</span><span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 ml-1">(${i.pctOfSamePortfolio.toFixed(1)}%)</span></div>
+          </div>`).join('')}</div>
+        </div>`;
+      }).filter(Boolean);
+      document.getElementById('dcaPortfolioContainer').innerHTML = blocks.length ? blocks.join('') : `<div class="py-6 text-center text-xs text-slate-400">暂无定投标的组合数据</div>`;
+    }
+
+    function renderCompoundWidget(m) {
+      const rate = Number(workspace.compoundRate) || 7, years = Number(workspace.compoundYears) || 10;
+      document.getElementById('compoundRateSlider').value = rate;
+      document.getElementById('compoundRateLabel').textContent = `${rate.toFixed(1)}% / 年`;
+      document.getElementById('compoundYearsGroup').innerHTML = COMPOUND_YEAR_OPTIONS.map(y => `<button type="button" onclick="updateCompoundParams('years',${y})" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums transition ${y === years ? 'liquid-glass-accent text-white' : 'glass-btn text-slate-600 dark:text-slate-300 hover:bg-white/90'}">${y}年</button>`).join('');
+
+      const cards = CURRENCIES.filter(c => isCurrencyVisible(c) && m[c].totalAlloc > 0).map(c => {
+        const pmt = m[c].totalAlloc, months = years * 12, principal = pmt * months, r = (rate / 100) / 12;
+        const fv = r === 0 ? principal : pmt * ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+        const profit = Math.max(0, fv - principal), pW = fv > 0 ? Math.min(100, (principal / fv) * 100) : 0, meta = CURR_META[c];
+        return `<div class="p-3.5 rounded-2xl glass-subcard space-y-2">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${meta.badge}">${meta.flag} ${c} 月投 ${formatMoney(pmt, c)}</span><span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">${years}年后预估总资产</span></div>
+          <div class="text-lg font-bold tabular-nums text-slate-900 dark:text-white tracking-tight">${formatMoney(fv, c)}</div>
+          <div class="w-full h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden flex"><div class="bg-slate-400 dark:bg-slate-500 h-full transition-all duration-300" style="width:${pW}%"></div><div class="bg-violet-600 dark:bg-violet-500 h-full transition-all duration-300" style="width:${Math.max(0, 100 - pW)}%"></div></div>
+          <div class="flex items-center justify-between text-[11px] tabular-nums pt-0.5"><span class="text-slate-500 dark:text-slate-400">本金: ${formatMoney(principal, c)}</span><span class="font-bold text-violet-600 dark:text-violet-400">复利收益: +${formatMoney(profit, c)}</span></div>
+        </div>`;
+      });
+      document.getElementById('compoundResultContainer').innerHTML = cards.length ? cards.join('') : `<div class="py-4 text-center text-xs text-slate-400">录入定投标的金额后，自动独立推演复利增长曲线</div>`;
+    }
+
+    function updateCompoundParams(type, val) {
+      if (type === 'rate') workspace.compoundRate = parseFloat(val) || 7;
+      if (type === 'years') workspace.compoundYears = parseInt(val, 10) || 10;
+      saveState();
+      renderCompoundWidget(computeMetrics());
+    }
+
+    function renderRankingBars(m) {
+      const curr = workspace.rankingTab === 'MYR' ? 'MYR' : 'SGD';
+      CURRENCIES.forEach(c => {
+        document.getElementById('rankTab' + c).className = curr === c
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold transition glass-pill-active text-indigo-600 dark:text-indigo-300'
+          : 'px-3 py-1 rounded-full text-[11px] font-bold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      });
+      const items = [
+        ...m.enrichedFixed.filter(f => f.currency === curr).map(f => ({ type: '固定', cls: 'bg-rose-500/12 text-rose-600 dark:text-rose-300', name: f.name, amount: f.amt, pct: f.pctOfSameIncome, color: '#f43f5e' })),
+        ...m.enrichedLarge.filter(l => l.currency === curr).map(l => ({ type: l.deductFromCurrent ? '大笔' : '存款记账', cls: 'bg-amber-500/14 text-amber-700 dark:text-amber-300', name: l.name, amount: l.amt, pct: l.pctOfSameIncome, color: '#f59e0b' })),
+        ...m.enrichedAllocations.filter(a => a.currency === curr).map(a => ({ type: '定投', cls: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300', name: a.name, amount: a.amt, pct: a.pctOfSameIncome, color: a.color }))
+      ].filter(i => i.amount > 0).sort((a, b) => b.amount - a.amount);
+
+      const container = document.getElementById('rankingContainer');
+      if (!items.length) {
+        container.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">当前 ${curr} 账本暂无支出或定投明细</div>`;
+        return;
+      }
+      const maxAmt = Math.max(...items.map(i => i.amount), 1), meta = CURR_META[curr];
+      container.innerHTML = `<div class="flex items-center justify-between text-[11px] text-slate-400 pb-1.5 border-b border-slate-200/50 dark:border-white/10"><span>${meta.flag} ${meta.cn} (${meta.sym}) 共 ${items.length} 项明细</span><span>金额 (占${meta.cn}收入%)</span></div>
+        <div class="space-y-2.5 pt-1">${items.map(i => `<div class="space-y-1">
+          <div class="flex items-center justify-between text-xs gap-2"><div class="flex items-center gap-1.5 min-w-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${i.cls} shrink-0">${i.type}</span><span class="font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(i.name)}</span></div><div class="text-right tabular-nums shrink-0"><span class="font-bold text-slate-900 dark:text-white">${formatMoney(i.amount, curr)}</span><span class="text-[11px] text-slate-400 ml-1">(${m[curr].totalIncome > 0 ? i.pct.toFixed(1) + '%' : '--'})</span></div></div>
+          <div class="w-full h-2 rounded-full bg-slate-200/70 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${Math.max(4, (i.amount / maxAmt) * 100)}%;background-color:${i.color}"></div></div>
+        </div>`).join('')}</div>`;
+    }
+
+    // Actions & Controllers
+    function switchMonth(mk) {
+      if (!/^\d{4}-\d{2}$/.test(mk)) return;
+      closeFloatingCategoryPortal();
+      workspace.currentMonth = mk;
+      state = getActiveState();
+      saveState();
+      renderAll(false);
+    }
+    function shiftMonth(delta) {
+      const [y, m] = workspace.currentMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      switchMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+    function cloneTemplate(src) {
+      const ts = Date.now();
+      return {
+        incomes: (src.incomes || []).map((x, i) => ({ ...x, id: `inc_${ts}_${i}` })),
+        fixedExpenses: (src.fixedExpenses || []).map((x, i) => ({ ...x, id: `fix_${ts}_${i}`, paid: false })),
+        largeExpenses: [],
+        allocations: (src.allocations || []).map((x, i) => ({ ...x, id: `alloc_${ts}_${i}`, executed: false }))
+      };
+    }
+    function copyFromNearestMonth() {
+      const list = getNonEmptyLedgerMonths(workspace.currentMonth);
+      if (!list.length) return loadDemoToCurrentMonth();
+      workspace.ledgers[workspace.currentMonth] = cloneTemplate(workspace.ledgers[list[0]]);
+      state = getActiveState();
+      saveState(); renderAll(false);
+      showToast(`已沿用 ${list[0]} 常规模板并重置扣款/定投状态`);
+    }
+    function loadDemoToCurrentMonth() {
+      workspace.ledgers[workspace.currentMonth] = getDemoMonthLedger(workspace.currentMonth);
+      state = getActiveState();
+      saveState(); renderAll(false);
+      showToast(`已为 ${workspace.currentMonth} 加载新马双币示例数据`);
+    }
+
+    function openRolloverModal() {
+      const srcs = getNonEmptyLedgerMonths(workspace.currentMonth);
+      if (!srcs.length) return showToast('暂无其他已录入数据的月份可供复制');
+      document.getElementById('rolloverTargetMonthText').textContent = workspace.currentMonth;
+      document.getElementById('rolloverSourceSelect').innerHTML = srcs.map(mk => `<option value="${mk}">${mk} (${formatMonthLabel(mk)})</option>`).join('');
+      const modal = document.getElementById('rolloverModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeRolloverModal() { const m = document.getElementById('rolloverModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmRolloverFromModal() {
+      const src = document.getElementById('rolloverSourceSelect').value;
+      if (src && workspace.ledgers[src]) {
+        workspace.ledgers[workspace.currentMonth] = cloneTemplate(workspace.ledgers[src]);
+        state = getActiveState(); saveState(); renderAll(false);
+        showToast(`已从 ${src} 复制常规模板至 ${workspace.currentMonth}`);
+      }
+      closeRolloverModal();
+    }
+
+    // FX Modal
+    function openFxTransferModal() {
+      setFxDirection('SGD_TO_MYR');
+      document.getElementById('fxNoteInput').value = '';
+      const m = document.getElementById('fxTransferModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      safeIcons();
+    }
+    function closeFxTransferModal() { const m = document.getElementById('fxTransferModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function setFxDirection(dir) {
+      fxModalState.direction = dir;
+      const act = 'py-2.5 px-3 rounded-2xl text-xs font-bold border border-indigo-500/70 glass-pill-active text-indigo-700 dark:text-indigo-300 transition flex items-center justify-center gap-1.5';
+      const inact = 'py-2.5 px-3 rounded-2xl text-xs font-bold glass-subcard text-slate-600 dark:text-slate-300 hover:bg-white/80 transition flex items-center justify-center gap-1.5';
+      document.getElementById('fxDirSGD2MYR').className = dir === 'SGD_TO_MYR' ? act : inact;
+      document.getElementById('fxDirMYR2SGD').className = dir === 'MYR_TO_SGD' ? act : inact;
+      const s2m = dir === 'SGD_TO_MYR';
+      document.getElementById('fxOutLabel').textContent = s2m ? '划出新币金额 (SGD)' : '划出马币金额 (MYR)';
+      document.getElementById('fxOutSym').textContent = s2m ? 'S$' : 'RM';
+      document.getElementById('fxOutAmount').value = s2m ? '500' : '1650';
+      document.getElementById('fxInLabel').textContent = s2m ? '实际到账马币 (MYR)' : '实际到账新币 (SGD)';
+      document.getElementById('fxInSym').textContent = s2m ? 'RM' : 'S$';
+      document.getElementById('fxInAmount').value = s2m ? '1650' : '500';
+      updateFxImpliedRate();
+    }
+    function updateFxImpliedRate() {
+      const o = Math.max(0, parseFloat(document.getElementById('fxOutAmount').value) || 0);
+      const i = Math.max(0, parseFloat(document.getElementById('fxInAmount').value) || 0);
+      const b = document.getElementById('fxImpliedRateBadge');
+      if (o <= 0 || i <= 0) { b.textContent = '请输入有效划出与到账金额'; return; }
+      b.textContent = fxModalState.direction === 'SGD_TO_MYR'
+        ? `1 SGD = ${(i / o).toFixed(4)} MYR`
+        : `1 MYR = ${(i / o).toFixed(4)} SGD (1 SGD ≈ ${(o / i).toFixed(4)} MYR)`;
+    }
+    function confirmFxTransfer() {
+      const outAmt = Math.max(0, parseFloat(document.getElementById('fxOutAmount').value) || 0);
+      const inAmt = Math.max(0, parseFloat(document.getElementById('fxInAmount').value) || 0);
+      if (outAmt <= 0 || inAmt <= 0) return showToast('请输入大于 0 的换汇金额');
+      const radio = document.querySelector('input[name="fxSourceMode"]:checked');
+      const deduct = !radio || radio.value === 'CURRENT';
+      const note = document.getElementById('fxNoteInput').value.trim();
+      const s2m = fxModalState.direction === 'SGD_TO_MYR', fromC = s2m ? 'SGD' : 'MYR', toC = s2m ? 'MYR' : 'SGD';
+      if (!workspace.bigExpenseCategories.some(c => c.name === '跨境换汇')) workspace.bigExpenseCategories.push({ name: '跨境换汇', color: 'emerald' });
+      const sfx = note ? ` · ${note}` : '', ts = Date.now();
+      state.largeExpenses.push({ id: `lrg_fx_${ts}`, date: getDefaultDateForMonth(workspace.currentMonth), name: `换汇划出至 ${toC} (到账 ${formatMoney(inAmt, toC)})${sfx}`, category: '跨境换汇', currency: fromC, amount: outAmt, deductFromCurrent: deduct });
+      state.incomes.push({ id: `inc_fx_${ts}`, name: `${fromC} 换汇划入 (源自 ${formatMoney(outAmt, fromC)})${sfx}`, currency: toC, amount: inAmt, color: toC === 'MYR' ? '#10b981' : '#0ea5e9' });
+      saveState(); closeFxTransferModal(); renderAll(false);
+      showToast(`已生成 ${fromC} ➔ ${toC} 双边独立换汇账单`);
+    }
+
+    // Floating Category Portal
+    function openFloatingCategoryPortal(e, itemId) {
+      e.stopPropagation();
+      const portal = document.getElementById('floatingCategoryPortal');
+      if (catUiState.openRowDropdownId === itemId && !portal.classList.contains('hidden')) return closeFloatingCategoryPortal();
+      catUiState.openRowDropdownId = itemId;
+      const item = state.largeExpenses.find(l => l.id === itemId);
+      if (!item) return;
+      document.getElementById('portalCategoryOptionsList').innerHTML = (workspace.bigExpenseCategories || []).map(c => {
+        const cfg = CUSTOM_TAG_COLORS.find(tc => tc.key === c.color) || CUSTOM_TAG_COLORS[0], sel = c.name === item.category;
+        return `<button type="button" onclick="selectRowBigCategory('${item.id}','${escapeJsStr(c.name)}')" class="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition ${sel ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' : 'text-slate-700 dark:text-slate-200'}"><span class="flex items-center gap-2 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cfg.hex}"></span><span class="truncate">${escapeHtml(c.name)}</span></span>${sel ? '<span class="text-xs text-amber-500 font-bold">✓</span>' : ''}</button>`;
+      }).join('');
+      const inp = document.getElementById('portalQuickCatInput');
+      inp.value = '';
+      portal.classList.remove('hidden');
+      const rect = e.currentTarget.getBoundingClientRect(), pH = portal.offsetHeight || 240;
+      const top = rect.bottom + 6 + pH > window.innerHeight - 12 ? Math.max(12, rect.top - pH - 6) : rect.bottom + 6;
+      portal.style.top = `${top}px`;
+      portal.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - 236))}px`;
+      setTimeout(() => inp.focus(), 15);
+    }
+    function closeFloatingCategoryPortal() { catUiState.openRowDropdownId = null; document.getElementById('floatingCategoryPortal')?.classList.add('hidden'); }
+    function handlePortalQuickCategoryKey(e) { if (e.key === 'Enter') { e.preventDefault(); createAndAssignPortalCategory(); } else if (e.key === 'Escape') closeFloatingCategoryPortal(); }
+    function createAndAssignPortalCategory() {
+      const id = catUiState.openRowDropdownId, name = (document.getElementById('portalQuickCatInput')?.value || '').trim();
+      if (!id || !name || name === '全部') return showToast('请输入有效的新分类名');
+      if (!workspace.bigExpenseCategories.some(c => c.name === name)) {
+        workspace.bigExpenseCategories.push({ name, color: CUSTOM_TAG_COLORS[workspace.bigExpenseCategories.length % CUSTOM_TAG_COLORS.length].key });
+      }
+      const item = state.largeExpenses.find(l => l.id === id);
+      if (item) item.category = name;
+      closeFloatingCategoryPortal(); saveState(); renderAll(false);
+      showToast(`已创建并应用分类「${name}」`);
+    }
+    function selectRowBigCategory(id, name) {
+      const item = state.largeExpenses.find(l => l.id === id);
+      if (item) item.category = name;
+      closeFloatingCategoryPortal(); saveState(); renderAll(false);
+    }
+
+    // Undo Delete
+    function recordUndo(listKey, item, index, label) {
+      lastDeletedSnapshot = { monthKey: workspace.currentMonth, listKey, item: JSON.parse(JSON.stringify(item)), index };
+      showToast(`已删除「${label}」`, true);
+    }
+    function performUndoDelete() {
+      if (!lastDeletedSnapshot) return;
+      const { monthKey, listKey, item, index } = lastDeletedSnapshot;
+      if (!workspace.ledgers[monthKey]) workspace.ledgers[monthKey] = createEmptyMonthLedger();
+      const arr = workspace.ledgers[monthKey][listKey];
+      if (Array.isArray(arr)) arr.splice(Math.min(Math.max(0, index), arr.length), 0, item);
+      workspace.currentMonth = monthKey; state = getActiveState();
+      lastDeletedSnapshot = null; saveState(); renderAll(false);
+      showToast('已撤回删除');
+    }
+
+    function setCurrencyFilter(f) { workspace.currencyFilter = f; saveState(); renderAll(false); }
+    function setFixedSort(mode) { workspace.fixedSortMode = mode; saveState(); renderAll(false); }
+    function markAllFixedPaid(status) {
+      const vis = state.fixedExpenses.filter(f => isCurrencyVisible(f.currency));
+      if (!vis.length) return;
+      vis.forEach(f => { f.paid = status; });
+      saveState(); renderAll(false);
+      showToast(status ? '已全部标为已扣款' : '已重置扣款状态');
+    }
+    function setRankingTab(c) { workspace.rankingTab = c; saveState(); renderRankingBars(computeMetrics()); }
+    function getNewCurr() { return workspace.currencyFilter === 'MYR' ? 'MYR' : 'SGD'; }
+
+    // CRUD: Income, Fixed, Large, Allocations
+    function addIncomeItem() {
+      const c = getNewCurr();
+      state.incomes.push({ id: 'inc_' + Date.now(), name: c === 'SGD' ? '新增新币收入' : '新增马币收入', currency: c, amount: 500, color: INCOME_COLORS[state.incomes.length % INCOME_COLORS.length] });
+      saveState(); renderAll(false); showToast('已新增收入来源');
+    }
+    function updateIncome(id, f, v, full = false) {
+      const x = state.incomes.find(i => i.id === id);
+      if (!x) return;
+      x[f] = f === 'amount' ? Math.max(0, parseFloat(v) || 0) : v;
+      saveState(); renderAll(!full);
+    }
+    function removeIncome(id) {
+      const idx = state.incomes.findIndex(i => i.id === id);
+      if (idx < 0) return;
+      const [rem] = state.incomes.splice(idx, 1);
+      saveState(); renderAll(false); recordUndo('incomes', rem, idx, rem.name || '收入项');
+    }
+
+    function addFixedExpense() {
+      const c = getNewCurr();
+      state.fixedExpenses.push({ id: 'fix_' + Date.now(), name: c === 'SGD' ? '新增新币固定支出' : '新增马币固定支出', category: FIXED_CATEGORIES[0], currency: c, amount: 200, paid: false });
+      saveState(); renderAll(false); showToast('已新增固定支出');
+    }
+    function updateFixed(id, f, v, full = false) {
+      const x = state.fixedExpenses.find(i => i.id === id);
+      if (!x) return;
+      x[f] = f === 'amount' ? Math.max(0, parseFloat(v) || 0) : v;
+      saveState(); renderAll(!full);
+    }
+    function removeFixed(id) {
+      const idx = state.fixedExpenses.findIndex(i => i.id === id);
+      if (idx < 0) return;
+      const [rem] = state.fixedExpenses.splice(idx, 1);
+      saveState(); renderAll(false); recordUndo('fixedExpenses', rem, idx, rem.name || '固定支出');
+    }
+
+    function setLargeCategoryFilter(cat) { workspace.largeCategoryFilter = cat; closeFloatingCategoryPortal(); saveState(); renderAll(false); }
+    function openAddBigCategory() {
+      catUiState.isAddingNew = true; catUiState.newCatDraft = '';
+      catUiState.newCatColor = CUSTOM_TAG_COLORS[(workspace.bigExpenseCategories || []).length % CUSTOM_TAG_COLORS.length].key;
+      renderAll(false); setTimeout(() => document.getElementById('newBigCatInput')?.focus(), 20);
+    }
+    function cancelAddBigCategory() { catUiState.isAddingNew = false; renderAll(false); }
+    function selectNewBigCategoryColor(k) { catUiState.newCatColor = k; renderAll(false); setTimeout(() => document.getElementById('newBigCatInput')?.focus(), 15); }
+    function handleNewCategoryKey(e) { if (e.key === 'Enter') { e.preventDefault(); confirmAddBigCategory(); } else if (e.key === 'Escape') cancelAddBigCategory(); }
+    function confirmAddBigCategory() {
+      const name = (catUiState.newCatDraft || '').trim();
+      if (!name || name === '全部') return showToast('请输入有效的新分类名');
+      if (!workspace.bigExpenseCategories.some(c => c.name === name)) workspace.bigExpenseCategories.push({ name, color: catUiState.newCatColor });
+      catUiState.isAddingNew = false; saveState(); renderAll(false); showToast(`已创建分类「${name}」`);
+    }
+    function toggleManageBigCategories() { catUiState.isManaging = !catUiState.isManaging; catUiState.renamingTarget = null; catUiState.isAddingNew = false; renderAll(false); }
+    function cycleBigCategoryColor(idx) {
+      const cat = workspace.bigExpenseCategories[idx];
+      if (!cat) return;
+      const i = CUSTOM_TAG_COLORS.findIndex(tc => tc.key === cat.color);
+      cat.color = CUSTOM_TAG_COLORS[(i + 1) % CUSTOM_TAG_COLORS.length].key;
+      saveState(); renderAll(false);
+    }
+    function startRenameBigCategory(idx) {
+      const cat = workspace.bigExpenseCategories[idx];
+      if (!cat) return;
+      catUiState.renamingTarget = cat.name; catUiState.renameDraft = cat.name;
+      renderAll(false); setTimeout(() => { const el = document.getElementById('renameCatInput'); if (el) { el.focus(); el.select(); } }, 20);
+    }
+    function cancelRenameBigCategory() { catUiState.renamingTarget = null; renderAll(false); }
+    function handleRenameCategoryKey(e, idx) { if (e.key === 'Enter') { e.preventDefault(); confirmRenameBigCategory(idx); } else if (e.key === 'Escape') cancelRenameBigCategory(); }
+    function confirmRenameBigCategory(idx) {
+      const cat = workspace.bigExpenseCategories[idx], next = (catUiState.renameDraft || '').trim();
+      if (!cat || !next || next === '全部') return showToast('请输入有效分类名');
+      if (next !== cat.name && workspace.bigExpenseCategories.some((c, i) => i !== idx && c.name === next)) return showToast('该分类已存在');
+      const old = cat.name; cat.name = next;
+      Object.values(workspace.ledgers).forEach(l => (l.largeExpenses || []).forEach(x => { if (x.category === old) x.category = next; }));
+      if (workspace.largeCategoryFilter === old) workspace.largeCategoryFilter = next;
+      catUiState.renamingTarget = null; saveState(); renderAll(false);
+    }
+    function deleteBigCategory(idx) {
+      const cat = workspace.bigExpenseCategories[idx];
+      if (!cat) return;
+      workspace.bigExpenseCategories.splice(idx, 1);
+      if (!workspace.bigExpenseCategories.length) workspace.bigExpenseCategories.push({ name: '未分类', color: 'slate' });
+      const fb = workspace.bigExpenseCategories[0].name;
+      Object.values(workspace.ledgers).forEach(l => (l.largeExpenses || []).forEach(x => { if (x.category === cat.name) x.category = fb; }));
+      if (workspace.largeCategoryFilter === cat.name) workspace.largeCategoryFilter = '全部';
+      saveState(); renderAll(false); showToast(`已删除分类「${cat.name}」`);
+    }
+
+    function addLargeExpense() {
+      const c = getNewCurr();
+      if (!workspace.bigExpenseCategories.length) workspace.bigExpenseCategories = [{ name: '未分类', color: 'slate' }];
+      const defCat = (workspace.largeCategoryFilter !== '全部' && workspace.bigExpenseCategories.some(x => x.name === workspace.largeCategoryFilter)) ? workspace.largeCategoryFilter : workspace.bigExpenseCategories[0].name;
+      state.largeExpenses.push({ id: 'lrg_' + Date.now(), date: getDefaultDateForMonth(workspace.currentMonth), name: `大额消费项目 (${c})`, category: defCat, currency: c, amount: 300, deductFromCurrent: true });
+      saveState(); renderAll(false); showToast('已新增大额支出记账');
+    }
+    function updateLargeExpense(id, f, v, full = false) {
+      const x = state.largeExpenses.find(l => l.id === id);
+      if (!x) return;
+      x[f] = f === 'amount' ? Math.max(0, parseFloat(v) || 0) : v;
+      saveState(); renderAll(!full);
+    }
+    function removeLargeExpense(id) {
+      const idx = state.largeExpenses.findIndex(l => l.id === id);
+      if (idx < 0) return;
+      const [rem] = state.largeExpenses.splice(idx, 1);
+      saveState(); renderAll(false); recordUndo('largeExpenses', rem, idx, rem.name || '大笔支出');
+    }
+
+    function addAllocationBucket() {
+      const c = getNewCurr();
+      state.allocations.push({ id: 'alloc_' + Date.now(), name: c === 'SGD' ? '新增定投标的 (如 VOO / SSB)' : '新增定投标的 (如 ASB / 马股)', assetClass: ASSET_CLASSES[0], currency: c, amount: 300, color: PALETTE[state.allocations.length % PALETTE.length], executed: false });
+      saveState(); renderAll(false); showToast('已新增定投标的物');
+    }
+    function updateAllocation(id, f, v, full = false) {
+      const b = state.allocations.find(a => a.id === id);
+      if (!b) return;
+      b[f] = f === 'amount' ? Math.max(0, parseFloat(v) || 0) : v;
+      saveState(); renderAll(!full);
+    }
+    function fillRemainingToBucket(id) {
+      const m = computeMetrics(), b = state.allocations.find(a => a.id === id);
+      if (!b) return;
+      const next = Math.max(0, Number((Number(b.amount || 0) + m[b.currency].remaining).toFixed(2)));
+      if (Math.abs(next - Number(b.amount || 0)) < 0.01) return showToast(`当前 ${b.currency} 无多余未分配自由结余`);
+      b.amount = next; saveState(); renderAll(false); showToast(`已将 ${b.currency} 自由结余填入「${b.name}」`);
+    }
+    // Safe cent distribution (Largest Remainder Method)
+    function distributeRemainingByWeight(curr) {
+      const m = computeMetrics(), pool = m[curr];
+      if (!pool || pool.remaining <= 0.01) return showToast(`当前 ${curr} 没有可分配的正数自由结余`);
+      const buckets = state.allocations.filter(a => a.currency === curr);
+      if (!buckets.length) return;
+
+      const totalExisting = buckets.reduce((s, b) => s + Math.max(0, Number(b.amount) || 0), 0);
+      const totalCents = Math.round(pool.remaining * 100);
+      const rawShares = buckets.map(b => {
+        const w = totalExisting > 0 ? Math.max(0, Number(b.amount) || 0) / totalExisting : 1 / buckets.length;
+        const exact = totalCents * w;
+        return { b, floor: Math.floor(exact), rem: exact - Math.floor(exact) };
+      });
+      let left = totalCents - rawShares.reduce((s, x) => s + x.floor, 0);
+      rawShares.slice().sort((a, b) => b.rem - a.rem).forEach(x => { if (left > 0) { x.floor += 1; left -= 1; } });
+      rawShares.forEach(x => { x.b.amount = Number((Math.max(0, Number(x.b.amount) || 0) + x.floor / 100).toFixed(2)); });
+
+      saveState(); renderAll(false);
+      showToast(`已按权重比例将 ${curr} 剩余结余分配至 ${buckets.length} 个定投标的`);
+    }
+    function removeAllocation(id) {
+      const idx = state.allocations.findIndex(a => a.id === id);
+      if (idx < 0) return;
+      const [rem] = state.allocations.splice(idx, 1);
+      saveState(); renderAll(false); recordUndo('allocations', rem, idx, rem.name || '定投标的');
+    }
+
+    // Export / Import / Reset / Theme
+    function toggleDataMenu(e) { e.stopPropagation(); document.getElementById('dataDropdownMenu').classList.toggle('hidden'); }
+    function closeDataMenu() { document.getElementById('dataDropdownMenu')?.classList.add('hidden'); }
+
+    function exportCSV() {
+      const m = computeMetrics();
+      const rows = [['账本月份', '币种', '业务模块', '日期', '项目/标的名称', '分类/资产类别', '原币种金额', '占同币种总收入(%)', '专项/组合权重(%)', '状态说明']];
+      CURRENCIES.forEach(c => {
+        const p = m[c];
+        if (!p.isActivePool) return;
+        m.enrichedIncomes.filter(x => x.currency === c).forEach(x => rows.push([workspace.currentMonth, c, '收入来源', '-', x.name, '月度收入', x.amt.toFixed(2), x.pctOfSameIncome.toFixed(2) + '%', '-', '入账收入']));
+        m.enrichedFixed.filter(x => x.currency === c).forEach(x => rows.push([workspace.currentMonth, c, '固定支出清单', '-', x.name, x.category, x.amt.toFixed(2), x.pctOfSameIncome.toFixed(2) + '%', '占固定 ' + x.pctOfSameFixed.toFixed(2) + '%', x.paid ? '已扣款' : '待扣款']));
+        m.enrichedLarge.filter(x => x.currency === c).forEach(x => rows.push([workspace.currentMonth, c, '大笔支出小记账', x.date || '-', x.name, x.category, x.amt.toFixed(2), x.pctOfSameIncome.toFixed(2) + '%', '-', x.deductFromCurrent ? '扣减本月收入' : '动用存款·不扣本月收入']));
+        m.enrichedAllocations.filter(x => x.currency === c).forEach(x => rows.push([workspace.currentMonth, c, '我的定投标的物', '-', x.name, x.assetClass, x.amt.toFixed(2), x.pctOfSameIncome.toFixed(2) + '%', '组合权重 ' + x.pctOfSamePortfolio.toFixed(2) + '%', x.executed ? '已定投执行' : '计划定投']));
+        rows.push([workspace.currentMonth, c, `${c} 独立账本汇总`, '-', `总收入 ${formatMoney(p.totalIncome, c)}`, `固定 ${formatMoney(p.totalFixed, c)} | 大笔(扣本月) ${formatMoney(p.totalLargeDeducted, c)} | 定投 ${formatMoney(p.totalAlloc, c)}`, p.remaining.toFixed(2), p.totalIncome > 0 ? `定投率 ${p.allocPctOfIncome.toFixed(2)}%` : '-', '-', `剩余自由结余 ${formatMoney(p.remaining, c)}`]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob(csv, 'text/csv;charset=utf-8;', `双币种资金分配报表_${workspace.currentMonth}.csv`);
+      showToast(`已导出 ${workspace.currentMonth} CSV 报表`);
+    }
+
+    function exportJSONBackup() {
+      downloadBlob(JSON.stringify(workspace, null, 2), 'application/json;charset=utf-8;', `双币种资金工作台全量备份_${getTodayDateStr()}.json`);
+      showToast('已导出 JSON 全量备份文件');
+    }
+
+    function downloadBlob(content, mime, filename) {
+      const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function triggerJSONImport() { const inp = document.getElementById('jsonImportInput'); inp.value = ''; inp.click(); }
+    function handleJSONFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const p = JSON.parse(String(e.target.result || ''));
+          if (p && typeof p.ledgers === 'object' && p.ledgers !== null) {
+            safeSet(STORAGE_KEY_V6, JSON.stringify(p));
+            workspace = loadWorkspace(); state = getActiveState(); renderAll(false);
+            showToast('已恢复全量多月份备份数据');
+          } else if (p && Array.isArray(p.incomes)) {
+            workspace.ledgers[workspace.currentMonth] = sanitizeMonthLedger(p, workspace.bigExpenseCategories, workspace.currentMonth);
+            state = getActiveState(); saveState(); renderAll(false);
+            showToast(`已将备份导入至 ${workspace.currentMonth} 账本`);
+          } else showToast('备份文件格式无法识别');
+        } catch (err) { showToast('JSON 解析失败'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() { document.getElementById('resetMonthText').textContent = workspace.currentMonth; const m = document.getElementById('resetModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeResetModal() { const m = document.getElementById('resetModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function confirmResetData() {
+      workspace.ledgers[workspace.currentMonth] = getDemoMonthLedger(workspace.currentMonth);
+      getDefaultBigCategories().forEach(dc => { if (!workspace.bigExpenseCategories.some(c => c.name === dc.name)) workspace.bigExpenseCategories.push(dc); });
+      state = getActiveState(); closeFloatingCategoryPortal(); saveState(); closeResetModal(); renderAll(false);
+      showToast(`已重置 ${workspace.currentMonth} 为双币种预设示例数据`);
+    }
+
+    function initTheme() {
+      const saved = safeGet(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeSet(THEME_KEY, isDark ? 'dark' : 'light');
+      CURRENCIES.forEach(c => { if (donutCharts[c]) { donutCharts[c].destroy(); donutCharts[c] = null; } });
+      renderAll(false);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, allowUndo = false) {
+      const box = document.getElementById('toastBox'), undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMessage').textContent = msg;
+      undoBtn.classList.toggle('hidden', !(allowUndo && lastDeletedSnapshot));
+      box.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      box.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        box.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      }, allowUndo ? 5000 : 2600);
+    }
+
+    document.addEventListener('click', e => {
+      if (catUiState.openRowDropdownId) {
+        const portal = document.getElementById('floatingCategoryPortal'), trig = document.querySelector(`[data-cat-trigger="${catUiState.openRowDropdownId}"]`);
+        if ((!portal || !portal.contains(e.target)) && (!trig || !trig.contains(e.target))) closeFloatingCategoryPortal();
+      }
+      const dw = document.getElementById('dataMenuWrapper');
+      if (dw && !dw.contains(e.target)) closeDataMenu();
+    });
+    window.addEventListener('scroll', () => { if (catUiState.openRowDropdownId) closeFloatingCategoryPortal(); }, { passive: true });
+    window.addEventListener('resize', () => { if (catUiState.openRowDropdownId) closeFloatingCategoryPortal(); });
+
+    window.onload = function () {
+      initTheme();
+      renderAll(false);
+    };
+  </script>
+</body>
+</html>
